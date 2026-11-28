@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinLingo — Tiếng Anh Tài Chính Doanh Nghiệp & Công Nghệ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            duo: {
+              green: '#58CC02',
+              greenDark: '#46A302',
+              blue: '#1CB0F6',
+              blueDark: '#1899D6',
+              orange: '#FF9600',
+              orangeDark: '#CC7800',
+              red: '#FF4B4B',
+              redDark: '#EA2B2B',
+              purple: '#CE82FF',
+              purpleDark: '#A568CC',
+              gold: '#FFC800',
+              goldDark: '#E5B400',
+              darkBg: '#131F24',
+              darkCard: '#1B2B32',
+              darkBorder: '#2D414B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .duo-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .duo-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px !important;
+    }
+    .path-node {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .path-node:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(88, 204, 2, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0); }
+    }
+    .pulse-active { animation: pulseRing 2s infinite; }
+    .flip-card-inner {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back { backface-visibility: hidden; }
+    .flip-back { transform: rotateY(180deg); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[#F7F9FA] text-slate-800 dark:bg-duo-darkBg dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="app" class="flex flex-col lg:flex-row min-h-screen">
+    <!-- Desktop Sidebar (Duolingo-style) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-duo-darkCard border-r-2 border-slate-200 dark:border-duo-darkBorder z-30">
+      <div class="p-5 flex items-center gap-3 border-b border-slate-100 dark:border-duo-darkBorder">
+        <div class="w-11 h-11 rounded-2xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none">
+            <circle cx="13" cy="15" r="4" fill="#fff"/>
+            <circle cx="23" cy="15" r="4" fill="#fff"/>
+            <circle cx="13.8" cy="15" r="2" fill="#131F24"/>
+            <circle cx="23.8" cy="15" r="2" fill="#131F24"/>
+            <path d="M15 21 L18 24.5 L21 21 Z" fill="#FFC800"/>
+            <path d="M8 9 C11 5, 25 5, 28 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-black text-xl tracking-tight text-duo-green leading-none">FinLingo</div>
+          <div class="text-[11px] font-semibold text-slate-400 dark:text-slate-400 mt-0.5" data-i18n="brandSub">Executive Finance & Tech</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto" id="desktopNav"></nav>
+
+      <!-- Quick Profile Card -->
+      <div class="p-4 border-t border-slate-100 dark:border-duo-darkBorder">
+        <div class="rounded-2xl bg-slate-50 dark:bg-duo-darkBg p-3 border border-slate-200 dark:border-duo-darkBorder">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-duo-blue/15 text-duo-blue font-extrabold flex items-center justify-center text-sm">PGĐ</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold truncate" id="sidebarUserName">Phó Giám đốc</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" id="sidebarLevelBadge">CEFR: Chưa kiểm tra</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-xs font-bold">
+            <span class="text-duo-orange flex items-center gap-1">🔥 <span id="sidebarStreak">1</span> <span data-i18n="days">ngày</span></span>
+            <span class="text-duo-blue flex items-center gap-1">⚡ <span id="sidebarXP">120</span> XP</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+      <!-- Top Utility Header -->
+      <header class="sticky top-0 z-20 bg-white/95 dark:bg-duo-darkCard/95 backdrop-blur border-b-2 border-slate-200 dark:border-duo-darkBorder px-4 sm:px-6 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+          <!-- Mobile Brand -->
+          <div class="flex items-center gap-2 lg:hidden">
+            <div class="w-8 h-8 rounded-xl bg-duo-green border-b-2 border-duo-greenDark flex items-center justify-center text-white font-black text-sm">F</div>
+            <span class="font-black text-lg text-duo-green">FinLingo</span>
+          </div>
+
+          <!-- Status Pills -->
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div id="disciplineStatusPill" class="px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border-2"></div>
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-500/15 border-2 border-orange-200 dark:border-orange-500/30 text-duo-orange text-xs font-extrabold">
+              <span>🔥</span><span id="headerStreak">1</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 border-2 border-sky-200 dark:border-sky-500/30 text-duo-blue text-xs font-extrabold">
+              <span>⚡</span><span id="headerXP">120</span> XP
+            </div>
+          </div>
+
+          <!-- Controls: Language + Theme -->
+          <div class="flex items-center gap-2">
+            <button id="langToggleBtn" class="duo-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder text-xs font-extrabold flex items-center gap-1.5 hover:bg-slate-200 dark:hover:bg-slate-800" title="Switch Language">
+              <span>🌐</span>
+              <span id="langLabel">VI / EN</span>
+            </button>
+            <button id="themeToggleBtn" class="duo-btn p-2 rounded-xl bg-slate-100 dark:bg-duo-darkBg border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder hover:bg-slate-200 dark:hover:bg-slate-800" title="Toggle Light/Dark">
+              <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+              <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-duo-gold"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Discipline Alert Banner (visible when >2 days inactive) -->
+      <div id="disciplineBanner" class="hidden bg-gradient-to-r from-red-500 to-orange-500 text-white px-4 py-3 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0">⚠️</div>
+            <div>
+              <div class="font-extrabold text-sm" id="disciplineBannerTitle"></div>
+              <div class="text-xs text-white/90" id="disciplineBannerDesc"></div>
+            </div>
+          </div>
+          <button id="disciplineBannerAction" class="duo-btn px-3.5 py-1.5 rounded-xl bg-white text-red-600 font-extrabold text-xs border-b-4 border-red-200 shrink-0 self-start sm:self-center"></button>
+        </div>
+      </div>
+
+      <!-- Dynamic Main View Container -->
+      <main id="mainContent" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-duo-darkCard border-t-2 border-slate-200 dark:border-duo-darkBorder z-30 flex justify-around py-1.5 px-1"></nav>
+  </div>
+
+  <!-- Global Modal Backdrop -->
+  <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="modalContainer" class="bg-white dark:bg-duo-darkCard border-2 border-slate-200 dark:border-duo-darkBorder rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-3 rounded-2xl shadow-xl border-2 font-bold text-sm flex items-center gap-2.5 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. I18N DICTIONARY (VIETNAMESE & ENGLISH)
+    // =========================================================================
+    const I18N = {
+      vi: {
+        brandSub: 'Tài chính Doanh nghiệp & Tech',
+        days: 'ngày',
+        nav_learn: 'Lộ trình học',
+        nav_tests: 'Kiểm tra',
+        nav_glossary: 'Thuật ngữ Tech-Fin',
+        nav_notes: 'Ghi chú (Notes)',
+        nav_reports: 'Tiến độ & Email',
+        nav_settings: 'Cài đặt',
+        mode_normal: 'Kỷ luật tốt • Chế độ chuẩn',
+        mode_hard: 'Cảnh báo vắng >2 ngày • ĐỘ KHÓ TĂNG',
+        disc_title: 'Chế độ Kỷ luật đã kích hoạt (Vắng mặt {days} ngày)!',
+        disc_desc: 'Bạn đã hơn 2 ngày chưa vào học. Hệ thống tự động nâng độ khó bài học & bài kiểm tra lên mức Nâng cao (C1) để rèn luyện kỷ luật. Hoàn thành 1 bài học hôm nay để khôi phục chế độ chuẩn.',
+        disc_btn: 'Học ngay để khôi phục',
+        welcome_title: 'Chào mừng Phó Giám đốc đến với FinLingo!',
+        welcome_sub: 'Lộ trình tiếng Anh cá nhân hóa kết hợp Tài chính Doanh nghiệp & Thuật ngữ Công ty Phần mềm.',
+        placement_cta: 'Làm bài kiểm tra đầu vào (60 phút)',
+        placement_done_badge: 'Đã hoàn thành đầu vào',
+        change_topic: 'Đổi chủ đề mục tiêu',
+        topic_question_title: 'Bạn muốn học về chủ đề gì?',
+        topic_question_sub: 'Dựa trên kết quả bài kiểm tra trình độ ({level}), hãy chọn trọng tâm để hệ thống thiết kế lộ trình chi tiết nhất cho bạn.',
+        build_curriculum: 'Tạo lộ trình học chi tiết',
+        start_lesson: 'Bắt đầu học',
+        review_lesson: 'Ôn lại bài',
+        lesson_completed: 'Đã hoàn thành',
+        quick_quiz: 'Kiểm tra nhanh & AI phân tích',
+        submit_answer: 'Kiểm tra đáp án',
+        next_question: 'Câu tiếp theo',
+        finish_lesson: 'Hoàn thành bài học',
+        ai_analysis: 'Phân tích đúng / sai bằng AI',
+        tests_title: 'Trung tâm Kiểm tra Trình độ',
+        tests_sub: 'Đánh giá toàn diện 4 kỹ năng Nghe – Nói – Đọc – Viết & luyện tập theo thời lượng tùy chỉnh.',
+        placement_card_title: 'Bài kiểm tra đầu vào (Placement Test)',
+        placement_card_desc: '60 phút • 4 phần: Nghe, Nói, Đọc, và Viết (5 câu trả lời ngắn dạng Supplement Essay từ giáo dục/xã hội đến kinh tế/tài chính).',
+        practice_card_title: 'Bài kiểm tra luyện tập tùy chỉnh thời gian',
+        practice_card_desc: 'Chọn thời lượng phù hợp lịch họp của bạn. Tự động tăng độ khó nếu vắng học quá 2 ngày.',
+        start_test: 'Bắt đầu làm bài',
+        glossary_title: 'Từ điển & Flashcard Tài chính – Phần mềm',
+        glossary_sub: 'Các thuật ngữ thực tế trong công ty công nghệ & tài chính doanh nghiệp, giải thích dễ hiểu không quá hàn lâm.',
+        notes_title: 'Sổ Ghi Chú Bài Học',
+        notes_new: 'Tạo ghi chú mới',
+        notes_search: 'Tìm kiếm ghi chú...',
+        notes_save: 'Đã tự động lưu',
+        notes_export: 'Tải về (.md)',
+        notes_delete: 'Xóa',
+        reports_title: 'Phân tích Tiến độ & Báo cáo Email Định kỳ',
+        reports_sub: 'Theo dõi điểm mạnh, điểm yếu và gửi báo cáo tự động về 2 địa chỉ email.',
+        send_report_now: 'Gửi báo cáo ngay',
+        copy_report: 'Sao chép nội dung',
+        open_mailto: 'Mở ứng dụng Email',
+        settings_title: 'Cài đặt hệ thống & Claude API',
+        settings_sub: 'Cấu hình biến API Claude, mô phỏng cơ chế kỷ luật >2 ngày và sao lưu dữ liệu cá nhân.',
+        daily_phrase_title: 'Câu giao tiếp điều hành hôm nay',
+        listen_btn: 'Nghe phát âm',
+        add_to_note: 'Lưu vào Notes',
+        hard_tag: 'ĐỘ KHÓ CAO (KỶ LUẬT)',
+        normal_tag: 'MỨC CHUẨN'
+      },
+      en: {
+        brandSub: 'Executive Finance & Tech',
+        days: 'days',
+        nav_learn: 'Learning Path',
+        nav_tests: 'Assessments',
+        nav_glossary: 'Tech-Fin Glossary',
+        nav_notes: 'Notes',
+        nav_reports: 'Progress & Email',
+        nav_settings: 'Settings',
+        mode_normal: 'Consistent • Standard Mode',
+        mode_hard: 'Away >2 Days • HARD DISCIPLINE MODE',
+        disc_title: 'Discipline Mode Activated (Away for {days} days)!',
+        disc_desc: 'You have been away for more than 2 days. Lesson and test difficulty has been escalated to C1 Executive Level to reinforce study discipline. Complete 1 lesson today to return to normal mode.',
+        disc_btn: 'Study Now to Reset',
+        welcome_title: 'Welcome back, Deputy Director!',
+        welcome_sub: 'Your personalized single-user English hub for Corporate Finance & Software Company Leadership.',
+        placement_cta: 'Take 60-Min Placement Test',
+        placement_done_badge: 'Placement Completed',
+        change_topic: 'Change Focus Topic',
+        topic_question_title: 'What topic would you like to focus on?',
+        topic_question_sub: 'Based on your placement result ({level}), choose your focus area so we can generate a detailed curriculum.',
+        build_curriculum: 'Generate Detailed Curriculum',
+        start_lesson: 'Start Lesson',
+        review_lesson: 'Review Lesson',
+        lesson_completed: 'Completed',
+        quick_quiz: 'Quick Quiz & AI Analysis',
+        submit_answer: 'Check Answer',
+        next_question: 'Next Question',
+        finish_lesson: 'Complete Lesson',
+        ai_analysis: 'AI Right / Wrong Analysis',
+        tests_title: 'Assessment & Exam Center',
+        tests_sub: 'Comprehensive 4-skill evaluation (Listening, Speaking, Reading, Writing) & custom timed tests.',
+        placement_card_title: 'Initial Placement Test (60 Mins)',
+        placement_card_desc: '60 mins • 4 sections: Listening, Speaking, Reading, and Writing (5 short-answer supplement-essay opinion prompts from education/society to economics/finance).',
+        practice_card_title: 'Custom-Duration Practice Tests',
+        practice_card_desc: 'Pick a test length that fits your executive schedule. Automatically escalates difficulty if inactive >2 days.',
+        start_test: 'Start Test',
+        glossary_title: 'Corporate Finance & Software Glossary',
+        glossary_sub: 'Practical, business-friendly terminology for software executives transitioning into corporate finance.',
+        notes_title: 'Lesson Notes Workspace',
+        notes_new: 'New Note',
+        notes_search: 'Search notes...',
+        notes_save: 'Auto-saved',
+        notes_export: 'Export (.md)',
+        notes_delete: 'Delete',
+        reports_title: 'Progress Analytics & Periodic Email Reports',
+        reports_sub: 'Track strengths, weaknesses, and send automated progress reports to 2 email addresses.',
+        send_report_now: 'Send Report Now',
+        copy_report: 'Copy Report',
+        open_mailto: 'Open Email App',
+        settings_title: 'System Settings & Claude API',
+        settings_sub: 'Configure Claude API variable, test the >2-day discipline escalation engine, and back up local data.',
+        daily_phrase_title: 'Executive Phrase of the Day',
+        listen_btn: 'Listen',
+        add_to_note: 'Save to Notes',
+        hard_tag: 'HARD MODE (DISCIPLINE)',
+        normal_tag: 'STANDARD LEVEL'
+      }
+    };
+
+    // =========================================================================
+    // 2. DOMAIN CONTENT: GLOSSARY, LESSONS, PLACEMENT TEST, PRACTICE TESTS
+    // =========================================================================
+    const GLOSSARY_TERMS = [
+      { id: 'saas', term: 'SaaS (Software as a Service)', cat: 'tech', pron: '/sæs/',
+        vi: 'Phần mềm dạng dịch vụ — khách hàng trả phí thuê bao định kỳ (tháng/năm) thay vì mua đứt bản quyền.',
+        en: 'Cloud-based software licensed on a subscription basis rather than a one-time purchase.',
+        example: 'Our transition to a SaaS model stabilized recurring revenue across all quarters.' },
+      { id: 'arr', term: 'ARR / MRR', cat: 'finance', pron: '/eɪ-ɑːr-ɑːr/',
+        vi: 'Doanh thu định kỳ hàng năm (Annual Recurring Revenue) / hàng tháng — chỉ số sống còn của công ty phần mềm.',
+        en: 'Annual / Monthly Recurring Revenue — the core predictable revenue metric for subscription software companies.',
+        example: 'We grew our ARR by 28% YoY while keeping customer acquisition costs flat.' },
+      { id: 'ebitda', term: 'EBITDA', cat: 'finance', pron: '/ˈiːbɪtdɑː/',
+        vi: 'Lợi nhuận trước lãi vay, thuế, khấu hao — phản ánh hiệu quả vận hành cốt lõi của doanh nghiệp.',
+        en: 'Earnings Before Interest, Taxes, Depreciation, and Amortization — measures core operating profitability.',
+        example: 'The board reviewed our Q3 EBITDA margin before approving the R&D budget.' },
+      { id: 'capex_opex', term: 'CapEx vs. OpEx', cat: 'finance', pron: '/ˈkæpɛks/ • /ˈɒpɛks/',
+        vi: 'Chi phí đầu tư tài sản dài hạn (CapEx: máy chủ, văn phòng) so với chi phí vận hành thường xuyên (OpEx: lương, cloud).',
+        en: 'Capital Expenditures (long-term assets) vs. Operating Expenses (day-to-day running costs like cloud hosting and salaries).',
+        example: 'Moving to AWS shifted our infrastructure spending from CapEx to OpEx.' },
+      { id: 'burn_rate', term: 'Burn Rate & Runway', cat: 'finance', pron: '/bɜːrn reɪt/',
+        vi: 'Tốc độ tiêu tiền mặt hàng tháng (Burn Rate) và số tháng công ty có thể vận hành với lượng tiền hiện có (Runway).',
+        en: 'The monthly rate at which a company spends cash reserves, and how many months of cash remain.',
+        example: 'By optimizing licensing fees, we reduced our net burn rate and extended runway to 24 months.' },
+      { id: 'cash_flow', term: 'Free Cash Flow (FCF)', cat: 'finance', pron: '/friː kæʃ floʊ/',
+        vi: 'Dòng tiền tự do — lượng tiền mặt thực sự còn lại sau khi trừ chi phí vận hành và đầu tư tài sản.',
+        en: 'Cash generated by operations after deducting capital expenditures — shows true financial flexibility.',
+        example: 'Profit looks strong on paper, but we must protect Free Cash Flow to fund expansion.' },
+      { id: 'churn', term: 'Churn Rate', cat: 'tech', pron: '/tʃɜːrn reɪt/',
+        vi: 'Tỷ lệ khách hàng hủy dịch vụ trong một kỳ. Tỷ lệ này càng thấp thì doanh thu phần mềm càng bền vững.',
+        en: 'The percentage of subscribers who cancel or do not renew their software contract in a given period.',
+        example: 'Improving onboarding cut enterprise churn rate from 6% down to 2.5%.' },
+      { id: 'api', term: 'API (Application Programming Interface)', cat: 'tech', pron: '/eɪ-piː-aɪ/',
+        vi: 'Cổng kết nối giúp các phần mềm khác nhau trao đổi dữ liệu với nhau (ví dụ: phần mềm kế toán nối với ngân hàng).',
+        en: 'A bridge that lets two software systems communicate and share data securely.',
+        example: 'Our ERP system connects directly to local banks via a secure payment API.' },
+      { id: 'sla', term: 'SLA (Service Level Agreement)', cat: 'tech', pron: '/ɛs-ɛl-eɪ/',
+        vi: 'Cam kết chất lượng dịch vụ với khách hàng (ví dụ: hệ thống hoạt động ổn định 99.9% thời gian).',
+        en: 'A formal commitment defining expected uptime, support response speed, and penalties.',
+        example: 'Enterprise clients require a 99.95% uptime SLA before signing annual contracts.' },
+      { id: 'tech_debt', term: 'Technical Debt', cat: 'tech', pron: '/ˈtɛknɪkəl dɛt/',
+        vi: 'Nợ kỹ thuật — chi phí sửa chữa phát sinh về sau do trước đó làm nhanh để kịp tiến độ mà chưa tối ưu mã nguồn.',
+        en: 'The future rework cost created by choosing a quick software shortcut today instead of a cleaner design.',
+        example: 'Allocating 15% of sprint capacity to pay down technical debt lowers long-term maintenance costs.' },
+      { id: 'working_cap', term: 'Working Capital', cat: 'finance', pron: '/ˈwɜːrkɪŋ ˈkæpɪtəl/',
+        vi: 'Vốn lưu động (Tài sản ngắn hạn trừ Nợ ngắn hạn) — đo lường khả năng thanh toán ngắn hạn của công ty.',
+        en: 'Current assets minus current liabilities; measures short-term financial health and liquidity.',
+        example: 'Tighter accounts receivable collection improved our working capital position.' },
+      { id: 'due_diligence', term: 'Due Diligence', cat: 'exec', pron: '/duː ˈdɪlɪdʒəns/',
+        vi: 'Thẩm định chuyên sâu (tài chính, pháp lý, công nghệ) trước khi ký hợp đồng đầu tư, mua bán hoặc hợp tác lớn.',
+        en: 'A comprehensive financial, legal, and technical audit before finalizing a major deal or investment.',
+        example: 'Finance and Engineering completed due diligence ahead of the Series B round.' },
+      { id: 'gross_margin', term: 'Gross Margin', cat: 'finance', pron: '/ɡroʊs ˈmɑːrdʒɪn/',
+        vi: 'Biên lợi nhuận gộp — phần trăm doanh thu còn lại sau khi trừ giá vốn (với công ty phần mềm thường đạt 70–85%).',
+        en: 'Percentage of revenue retained after direct costs of delivering the software (hosting, support).',
+        example: 'Strong gross margins above 75% give software firms room to invest in sales and R&D.' },
+      { id: 'cloud_mig', term: 'Cloud Migration', cat: 'tech', pron: '/klaʊd maɪˈɡreɪʃən/',
+        vi: 'Quá trình chuyển dữ liệu và ứng dụng từ máy chủ nội bộ lên điện toán đám mây để linh hoạt và tiết kiệm hơn.',
+        en: 'Moving digital operations, data, and applications from local servers to cloud infrastructure.',
+        example: 'The CFO requested a 3-year ROI forecast for our cloud migration roadmap.' }
+    ];
+
+    const EXECUTIVE_PHRASES = [
+      { en: 'Let’s align our R&D roadmap with our Q4 cash flow targets.', vi: 'Hãy căn chỉnh lộ trình phát triển sản phẩm sao cho phù hợp với mục tiêu dòng tiền Quý 4.', tag: 'Finance + Tech' },
+      { en: 'Could we break down the OpEx variance between cloud hosting and licensing?', vi: 'Chúng ta có thể phân tích rõ chênh lệch chi phí vận hành giữa hạ tầng cloud và bản quyền không?', tag: 'Budget Review' },
+      { en: 'From a risk-adjusted perspective, what is the payback period for this module?', vi: 'Xét trên góc độ điều chỉnh rủi ro, thời gian hoàn vốn cho tính năng này là bao lâu?', tag: 'Board Meeting' },
+      { en: 'Our net revenue retention shows strong product-market fit among enterprise clients.', vi: 'Tỷ lệ duy trì doanh thu ròng cho thấy sản phẩm rất phù hợp với nhóm khách hàng doanh nghiệp.', tag: 'SaaS Metrics' }
+    ];
+
+    const CURRICULUM_TRACKS = {
+      finance: {
+        title_vi: 'Tài chính Doanh nghiệp (Corporate Finance)',
+        title_en: 'Corporate Finance Leadership',
+        desc_vi: 'Tập trung vào Báo cáo tài chính (P&L, Cash Flow), lập ngân sách, EBITDA, quản trị dòng tiền và thuyết trình tài chính.',
+        desc_en: 'Focused on Financial Statements (P&L, Cash Flow), budgeting, EBITDA, liquidity management, and board financial reporting.'
+      },
+      tech: {
+        title_vi: 'Thuật ngữ Công ty Phần mềm & Công nghệ',
+        title_en: 'Software & Tech Business English',
+        desc_vi: 'Làm chủ từ vựng SaaS, ARR, Cloud, API, SLA, Agile và cách trao đổi hiệu quả giữa Khối Quản trị và Khối Kỹ thuật.',
+        desc_en: 'Master SaaS, ARR, Cloud, API, SLA, and Agile terminology to bridge Executive Leadership and Engineering teams.'
+      },
+      executive: {
+        title_vi: 'Giao tiếp & Điều hành Ban Giám đốc',
+        title_en: 'Executive Meetings & Negotiation',
+        desc_vi: 'Kỹ năng chủ trì cuộc họp, phản biện số liệu lịch sự, đàm phán hợp đồng khách hàng lớn và viết email điều hành sắc sảo.',
+        desc_en: 'Lead executive meetings, challenge figures diplomatically, negotiate enterprise contracts, and write crisp executive emails.'
+      },
+      combined: {
+        title_vi: 'Lộ trình Toàn diện: Phó Giám đốc Tài chính – Công nghệ',
+        title_en: 'Full Track: Tech-Finance Deputy Director',
+        desc_vi: 'Kết hợp cân bằng cả 3 mảng: Tài chính doanh nghiệp, Thuật ngữ phần mềm cốt lõi và Giao tiếp lãnh đạo.',
+        desc_en: 'A balanced executive track combining Corporate Finance, core Software/Tech terms, and C-suite communication.'
+      }
+    };
+
+    // Lesson library (with Normal & Hard/Discipline variants!)
+    const LESSONS_DB = [
+      {
+        id: 'u1_l1', unit: 1, track: ['finance', 'combined', 'tech'],
+        title_vi: 'Đọc vị Doanh thu Phần mềm: ARR, MRR & Churn',
+        title_en: 'Decoding Software Revenue: ARR, MRR & Churn',
+        duration: '8 phút', xp: 30,
+        concept_vi: 'Trong công ty phần mềm (SaaS), doanh thu không chỉ nhìn vào tổng hợp đồng ký mới mà quan trọng nhất là **Doanh thu định kỳ (ARR/MRR)** và **Tỷ lệ rời bỏ (Churn Rate)**.',
+        concept_en: 'In a SaaS company, revenue health depends on predictable **Annual/Monthly Recurring Revenue (ARR/MRR)** and keeping **Churn Rate** low.',
+        keyTerms: ['saas', 'arr', 'churn'],
+        questions: {
+          normal: [
+            {
+              q_vi: 'Trong cuộc họp tài chính công ty phần mềm, "ARR" là viết tắt của chỉ số nào?',
+              q_en: 'In a software finance review, what does "ARR" stand for?',
+              options: ['Annual Recurring Revenue', 'Average Risk Ratio', 'Asset Return Rate', 'Annual Resource Reserve'],
+              correct: 0,
+              explain_vi: 'ARR (Annual Recurring Revenue) là Doanh thu định kỳ hàng năm từ các gói thuê bao phần mềm. Đây là thước đo cốt lõi khi định giá công ty công nghệ.',
+              explain_en: 'ARR stands for Annual Recurring Revenue, the predictable subscription revenue normalized to a one-year period.'
+            },
+            {
+              q_vi: 'Chọn câu tiếng Anh tự nhiên nhất để nói: "Tỷ lệ khách hàng hủy dịch vụ đã giảm nhờ chăm sóc khách hàng tốt hơn."',
+              q_en: 'Choose the most natural executive phrasing for reducing customer cancellations:',
+              options: [
+                'Our churn rate declined thanks to stronger customer onboarding.',
+                'Our leaving customers number went down because of nice talking.',
+                'The software cancel percent is small now.',
+                'Churn money was deleted by support team.'
+              ],
+              correct: 0,
+              explain_vi: 'Cụm "churn rate declined" (tỷ lệ rời bỏ giảm) và "customer onboarding" (hướng dẫn khách hàng mới) là ngôn ngữ chuẩn trong ngành SaaS.',
+              explain_en: '"Churn rate declined" paired with "customer onboarding" is crisp, idiomatic SaaS executive English.'
+            },
+            {
+              q_vi: 'Điền từ thích hợp: "Because clients pay a monthly subscription, our ___ model gives us predictable cash flow."',
+              q_en: 'Fill in the blank: "Because clients pay a monthly subscription, our ___ model gives us predictable cash flow."',
+              options: ['SaaS', 'CapEx', 'Debt', 'Hardware'],
+              correct: 0,
+              explain_vi: 'Mô hình SaaS (Software as a Service) đặc trưng bởi phí thuê bao định kỳ, giúp dòng tiền dễ dự báo hơn.',
+              explain_en: 'The SaaS (Software as a Service) subscription model provides predictable recurring cash flow.'
+            }
+          ],
+          hard: [
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Một công ty phần mềm có $2M ARR đầu năm, mất $100K do khách hủy, nhưng bán thêm (expansion) được $250K cho khách cũ. Chỉ số Net Revenue Retention (NRR) cho thấy điều gì?',
+              q_en: '[DISCIPLINE C1] A software firm starts with $2M ARR, loses $100K to churn, and gains $250K in expansion. What does its Net Revenue Retention (NRR) indicate?',
+              options: [
+                'NRR is 107.5%, showing healthy negative net churn and organic account growth.',
+                'NRR is 95%, meaning the company is shrinking.',
+                'EBITDA automatically doubles regardless of OpEx.',
+                'ARR cannot be calculated without CapEx.'
+              ],
+              correct: 0,
+              explain_vi: 'NRR = (2,000 - 100 + 250) / 2,000 = 107.5%. NRR > 100% nghĩa là doanh thu mở rộng vượt cả phần mất do churn — dấu hiệu tài chính xuất sắc ở công ty phần mềm.',
+              explain_en: 'NRR = (2,000 - 100 + 250) / 2,000 = 107.5%. NRR above 100% signifies net-negative churn and strong organic expansion.'
+            },
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Chọn câu phản hồi sắc bén nhất cho Ban Giám đốc khi ARR tăng nhưng dòng tiền mặt lại giảm:',
+              q_en: '[DISCIPLINE C1] Select the sharpest CFO-level response when ARR rises while cash balance drops:',
+              options: [
+                'While booked ARR grew 20%, extended payment terms have temporarily strained our Free Cash Flow.',
+                'ARR is good so cash does not matter this quarter.',
+                'We have more software users so bank money will appear soon.',
+                'The profit is big, maybe accounting made a mistake.'
+              ],
+              correct: 0,
+              explain_vi: 'Cấu trúc nhượng bộ "While [positive], [nuanced financial reality]" kết hợp "extended payment terms" (kéo dài kỳ hạn thanh toán) và "strained Free Cash Flow" rất chuẩn mực ở cấp Phó Giám đốc/CFO.',
+              explain_en: 'Using "While booked ARR grew..., extended payment terms have temporarily strained Free Cash Flow" demonstrates C1 financial precision.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'u1_l2', unit: 1, track: ['finance', 'combined'],
+        title_vi: 'Chi phí vận hành: CapEx, OpEx & EBITDA',
+        title_en: 'Cost Structure: CapEx, OpEx & EBITDA',
+        duration: '10 phút', xp: 35,
+        concept_vi: 'Khi chuyển sang quản trị tài chính ở công ty công nghệ, phân biệt **CapEx** (đầu tư tài sản) và **OpEx** (chi phí vận hành như Cloud, lương kỹ sư) quyết định trực tiếp đến **EBITDA**.',
+        concept_en: 'Distinguishing **CapEx** (capitalized assets) from **OpEx** (cloud hosting, engineering payroll) directly shapes **EBITDA** and tax strategy.',
+        keyTerms: ['capex_opex', 'ebitda', 'gross_margin'],
+        questions: {
+          normal: [
+            {
+              q_vi: 'Chi phí thuê máy chủ đám mây hàng tháng (AWS/Google Cloud) được xếp vào loại nào?',
+              q_en: 'Monthly cloud hosting fees (AWS/Google Cloud) are typically classified as:',
+              options: ['OpEx (Operating Expense)', 'CapEx (Capital Expenditure)', 'Equity', 'Long-term Liability'],
+              correct: 0,
+              explain_vi: 'Phí thuê dịch vụ cloud hàng tháng là chi phí vận hành thường xuyên (OpEx), khác với việc mua đứt hệ thống máy chủ vật lý (CapEx).',
+              explain_en: 'Recurring cloud subscriptions are Operating Expenses (OpEx), whereas purchasing physical servers is CapEx.'
+            },
+            {
+              q_vi: 'Tại sao nhà đầu tư và ban lãnh đạo thường xem chỉ số EBITDA?',
+              q_en: 'Why do executives and investors closely track EBITDA?',
+              options: [
+                'To evaluate core operating profitability before financing and tax structures.',
+                'To measure how many lines of code engineers write.',
+                'To count total employee headcount.',
+                'To replace cash flow completely.'
+              ],
+              correct: 0,
+              explain_vi: 'EBITDA loại bỏ ảnh hưởng của thuế, lãi vay và khấu hao để nhìn rõ hiệu quả kinh doanh cốt lõi.',
+              explain_en: 'EBITDA strips out financing, taxes, and non-cash depreciation to highlight core operating earnings.'
+            }
+          ],
+          hard: [
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Khi nào chi phí phát triển phần mềm nội bộ (R&D) có thể được vốn hóa (capitalized) thay vì ghi nhận toàn bộ vào OpEx?',
+              q_en: '[DISCIPLINE C1] When can internal software development costs be capitalized rather than immediately expensed as OpEx?',
+              options: [
+                'Once technological feasibility is established during the application development stage.',
+                'During early brainstorming meetings before any product scope exists.',
+                'Never—all tech company costs are strictly OpEx.',
+                'Only after the software is retired.'
+              ],
+              correct: 0,
+              explain_vi: 'Theo chuẩn mực kế toán, chi phí giai đoạn phát triển ứng dụng sau khi xác lập tính khả thi công nghệ có thể được vốn hóa, giúp cải thiện EBITDA ngắn hạn.',
+              explain_en: 'Under accounting standards, qualifying application-development costs after technological feasibility may be capitalized, smoothing near-term EBITDA.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'u2_l1', unit: 2, track: ['tech', 'combined', 'executive'],
+        title_vi: 'Giao tiếp với Khối Kỹ thuật: API, SLA & Nợ kỹ thuật',
+        title_en: 'Bridging Leadership & Engineering: API, SLA & Tech Debt',
+        duration: '8 phút', xp: 35,
+        concept_vi: 'Phó Giám đốc không cần viết code, nhưng cần hiểu **API** (tích hợp hệ thống), **SLA** (cam kết thời gian hoạt động trong hợp đồng) và **Technical Debt** (chi phí bảo trì ẩn).',
+        concept_en: 'Executives do not need to code, but understanding **API**, **SLA**, and **Technical Debt** helps you price contracts and allocate R&D budgets wisely.',
+        keyTerms: ['api', 'sla', 'tech_debt'],
+        questions: {
+          normal: [
+            {
+              q_vi: 'Khách hàng doanh nghiệp yêu cầu "99.9% uptime SLA". Điều này có ý nghĩa tài chính gì?',
+              q_en: 'An enterprise client demands a "99.9% uptime SLA". What is the business implication?',
+              options: [
+                'We commit to keeping the software online 99.9% of the time, or face service credits/penalties.',
+                'We must give them a 99.9% discount.',
+                'They want to buy 99.9% of our shares.',
+                'It means the project takes 99 days.'
+              ],
+              correct: 0,
+              explain_vi: 'SLA là cam kết mức độ dịch vụ; nếu hệ thống ngừng hoạt động quá mức cam kết, công ty thường phải bồi thường hoặc giảm trừ phí dịch vụ (service credits).',
+              explain_en: 'An SLA binds service availability; breaching uptime targets often triggers financial penalties or service credits.'
+            },
+            {
+              q_vi: '"Technical Debt" (Nợ kỹ thuật) ảnh hưởng thế nào đến ngân sách dài hạn?',
+              q_en: 'How does "Technical Debt" impact long-term budgets?',
+              options: [
+                'Shortcuts taken today increase future engineering hours and maintenance costs.',
+                'It is a bank loan taken to buy laptops.',
+                'It increases SaaS gross margins immediately.',
+                'It reduces the need for QA testing.'
+              ],
+              correct: 0,
+              explain_vi: 'Giống như nợ tài chính có lãi suất, nợ kỹ thuật nếu không xử lý sẽ khiến đội ngũ tốn nhiều thời gian sửa lỗi và chậm ra tính năng mới.',
+              explain_en: 'Like financial debt accruing interest, unaddressed technical debt slows feature delivery and inflates maintenance OpEx.'
+            }
+          ],
+          hard: [
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Chọn câu hỏi chiến lược nhất để Phó Giám đốc đặt cho CTO khi đội kỹ thuật xin 2 tháng xử lý Technical Debt:',
+              q_en: '[DISCIPLINE C1] Choose the most strategic executive question for the CTO requesting 2 months to address Technical Debt:',
+              options: [
+                'Can we quantify how resolving this technical debt will reduce cloud OpEx or improve our SLA compliance next quarter?',
+                'Why did your team write bad code in the first place?',
+                'Can we just ignore technical debt forever?',
+                'How many APIs does this debt have?'
+              ],
+              correct: 0,
+              explain_vi: 'Gắn kết bài toán kỹ thuật với tác động tài chính (cloud OpEx) và cam kết khách hàng (SLA) là kỹ năng cốt lõi của lãnh đạo tài chính tại công ty phần mềm.',
+              explain_en: 'Linking engineering refactoring to measurable cloud OpEx savings or SLA compliance elevates the conversation to executive strategy.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'u2_l2', unit: 2, track: ['finance', 'executive', 'combined'],
+        title_vi: 'Quản trị Dòng tiền: Burn Rate, Runway & Working Capital',
+        title_en: 'Cash Discipline: Burn Rate, Runway & Working Capital',
+        duration: '10 phút', xp: 40,
+        concept_vi: 'Nhiều công ty có lợi nhuận trên giấy vẫn gặp khó khăn vì thiếu tiền mặt. Hãy nắm vững cách diễn đạt về **Free Cash Flow**, **Runway** và **Working Capital**.',
+        concept_en: 'Profitable companies can still face liquidity crunches. Master discussing **Free Cash Flow**, **Runway**, and **Working Capital** with clarity.',
+        keyTerms: ['burn_rate', 'cash_flow', 'working_cap'],
+        questions: {
+          normal: [
+            {
+              q_vi: 'Nếu công ty có 12 tỷ tiền mặt và tốc độ tiêu tiền ròng (net burn rate) là 1 tỷ/tháng, "Runway" là bao lâu?',
+              q_en: 'If a firm holds $1.2M in cash with a $100K monthly net burn rate, what is its Runway?',
+              options: ['12 months', '6 months', '24 months', '1.2 months'],
+              correct: 0,
+              explain_vi: 'Runway = Tiền mặt hiện có / Net Burn Rate hàng tháng = 12 tháng.',
+              explain_en: 'Runway equals Cash Reserves divided by Monthly Net Burn Rate (12 months).'
+            },
+            {
+              q_vi: 'Thu hồi công nợ (Accounts Receivable) nhanh hơn giúp cải thiện chỉ số nào ngay lập tức?',
+              q_en: 'Collecting Accounts Receivable faster immediately strengthens which metric?',
+              options: ['Working Capital & Operating Cash Flow', 'Technical Debt', 'Cloud Migration', 'Churn Rate'],
+              correct: 0,
+              explain_vi: 'Thu tiền khách hàng sớm hơn giúp tăng tiền mặt sẵn có, cải thiện vốn lưu động (Working Capital) và dòng tiền hoạt động.',
+              explain_en: 'Faster collections convert receivables into cash, directly improving Working Capital and Operating Cash Flow.'
+            }
+          ],
+          hard: [
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Chọn cách diễn đạt chuyên nghiệp nhất trong email gửi CEO về đề xuất thu phí phần mềm theo năm trả trước:',
+              q_en: '[DISCIPLINE C1] Select the strongest executive phrasing for proposing annual upfront SaaS billing to the CEO:',
+              options: [
+                'Incentivizing annual upfront billing with a 10% discount will accelerate cash inflows and strengthen working capital without eroding long-term LTV.',
+                'Let’s ask clients to pay early so we have more money in the bank.',
+                'Monthly payment is too slow, please change everyone to yearly.',
+                'Annual billing makes our EBITDA zero.'
+              ],
+              correct: 0,
+              explain_vi: 'Cụm "accelerate cash inflows", "strengthen working capital" và "without eroding long-term LTV" thể hiện tư duy tài chính doanh nghiệp sắc bén.',
+              explain_en: '"Accelerate cash inflows" and "without eroding long-term LTV" frame the pricing shift in clear CFO terms.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'u3_l1', unit: 3, track: ['executive', 'finance', 'combined', 'tech'],
+        title_vi: 'Họp Ban Giám đốc & Thẩm định (Due Diligence)',
+        title_en: 'Boardroom Presentations & Due Diligence',
+        duration: '12 phút', xp: 45,
+        concept_vi: 'Cách trình bày số liệu thuyết phục, bảo vệ ngân sách, và sử dụng ngôn ngữ ngoại giao khi phản biện trong các cuộc họp cấp cao.',
+        concept_en: 'Present financial narratives persuasively, defend budget allocations, and challenge assumptions diplomatically in executive sessions.',
+        keyTerms: ['due_diligence', 'cloud_mig', 'ebitda'],
+        questions: {
+          normal: [
+            {
+              q_vi: 'Cách nói lịch sự và chuyên nghiệp nhất để phản biện một giả định tài chính quá lạc quan trong cuộc họp là gì?',
+              q_en: 'What is the most diplomatic executive way to challenge an overly optimistic revenue forecast?',
+              options: [
+                'I appreciate the ambitious target; could we also stress-test a more conservative scenario?',
+                'Your numbers are completely unrealistic and wrong.',
+                'No way we can hit this, let’s cut it in half.',
+                'I disagree with everything on this slide.'
+              ],
+              correct: 0,
+              explain_vi: 'Công thức "Ghi nhận + Đề xuất kiểm chứng kịch bản thận trọng (stress-test a conservative scenario)" giữ hòa khí nhưng vẫn rất kiên quyết về kỷ luật tài chính.',
+              explain_en: 'Acknowledging ambition before proposing to "stress-test a conservative scenario" is authoritative yet collaborative.'
+            }
+          ],
+          hard: [
+            {
+              q_vi: '[CHẾ ĐỘ KỶ LUẬT C1] Trong phiên Due Diligence gọi vốn, nhà đầu tư hỏi về kế hoạch Cloud Migration. Câu trả lời nào cân bằng tốt nhất giữa Công nghệ và Tài chính?',
+              q_en: '[DISCIPLINE C1] During investor Due Diligence, which response best balances Tech and Finance regarding Cloud Migration?',
+              options: [
+                'Our phased cloud migration requires a 6-month OpEx transition buffer, projecting an 18-month payback period and a 400-basis-point lift in gross margin.',
+                'The engineers love the cloud so we are moving everything next week.',
+                'Cloud is cheaper than servers so we will save a lot of money.',
+                'We have not calculated the cost yet, only the API speed.'
+              ],
+              correct: 0,
+              explain_vi: 'Đưa ra lộ trình theo giai đoạn (phased), dự phòng OpEx, thời gian hoàn vốn (payback period) và mức cải thiện biên gộp (400 bps = 4%) là chuẩn trả lời cấp C-level.',
+              explain_en: 'Citing a phased transition buffer, payback period, and basis-point gross margin lift speaks directly to institutional investors.'
+            }
+          ]
+        }
+      }
+    ];
+
+    // 60-minute Placement Test (4 Skills: Listening, Speaking, Reading, 5-Question Writing Supplement Essays)
+    const PLACEMENT_TEST = {
+      listening: {
+        script: "Good morning everyone. Let's review our third-quarter software performance. Annual Recurring Revenue reached 4.2 million dollars, up 18 percent year over year. However, our cloud hosting OpEx rose faster than expected due to rapid enterprise onboarding. Before we approve the new AI module budget, Finance recommends tightening accounts receivable collection to protect our Free Cash Flow and keep our runway above 20 months.",
+        questions: [
+          {
+            id: 'l1',
+            q_vi: 'Doanh thu định kỳ hàng năm (ARR) Quý 3 đạt bao nhiêu và tăng trưởng thế nào?',
+            q_en: 'What was Q3 Annual Recurring Revenue (ARR) and its year-over-year growth?',
+            options: ['$4.2M, up 18% YoY', '$2.4M, up 18% YoY', '$4.2M, down 8% YoY', '$20M, up 12% YoY'],
+            correct: 0
+          },
+          {
+            id: 'l2',
+            q_vi: 'Nguyên nhân nào khiến chi phí vận hành hạ tầng đám mây (cloud hosting OpEx) tăng nhanh?',
+            q_en: 'Why did cloud hosting OpEx rise faster than expected?',
+            options: ['Rapid enterprise onboarding', 'Hiring too many accountants', 'Office rent increases', 'High customer churn'],
+            correct: 0
+          },
+          {
+            id: 'l3',
+            q_vi: 'Bộ phận Tài chính khuyến nghị làm gì trước khi duyệt ngân sách cho module AI mới?',
+            q_en: 'What does Finance recommend before approving the new AI module budget?',
+            options: [
+              'Tighten accounts receivable collection to protect Free Cash Flow',
+              'Cancel all cloud contracts immediately',
+              'Borrow a high-interest bank loan',
+              'Cut R&D salaries by 20%'
+            ],
+            correct: 0
+          }
+        ]
+      },
+      speaking: [
+        {
+          id: 's1',
+          prompt_vi: 'Giới thiệu ngắn (30–45 giây) về vai trò Phó Giám đốc hiện tại của bạn tại công ty phần mềm và lý do bạn muốn chuyển sâu sang mảng Tài chính doanh nghiệp.',
+          prompt_en: 'Briefly introduce (30–45 seconds) your current role as Deputy Director at a software company and why you are transitioning deeper into Corporate Finance.',
+          keywords: ['deputy director', 'software', 'finance', 'company', 'strategy', 'growth', 'team', 'budget']
+        },
+        {
+          id: 's2',
+          prompt_vi: 'Giả sử bạn đang họp với đội kỹ thuật, hãy giải thích ngắn gọn bằng tiếng Anh tại sao công ty cần cân đối giữa việc phát triển tính năng mới và kiểm soát chi phí vận hành (OpEx).',
+          prompt_en: 'Imagine you are meeting the engineering team. Briefly explain in English why the company must balance building new features with controlling operating costs (OpEx).',
+          keywords: ['balance', 'cost', 'budget', 'opex', 'feature', 'cash', 'margin', 'sustainable', 'profit']
+        }
+      ],
+      reading: {
+        passage: "SaaS Economics in Transition: As mid-sized software firms mature, leadership priorities shift from 'growth at all costs' to capital-efficient scaling. While top-line ARR remains a headline metric, corporate finance leaders increasingly focus on Gross Margin, Customer Acquisition Cost (CAC) payback, and Free Cash Flow. A common pitfall is underestimating Technical Debt and SLA support expenses, which quietly erode gross margins from 80% down to 60%. Effective Deputy Directors bridge this gap by aligning engineering roadmaps with quarterly financial discipline.",
+        questions: [
+          {
+            id: 'r1',
+            q_vi: 'Khi công ty phần mềm trưởng thành, ưu tiên lãnh đạo chuyển từ điều gì sang điều gì?',
+            q_en: 'As software firms mature, leadership priorities shift from what to what?',
+            options: [
+              'From "growth at all costs" to capital-efficient scaling',
+              'From SaaS subscriptions to selling hardware',
+              'From finance reporting to social media marketing',
+              'From enterprise clients to free users'
+            ],
+            correct: 0
+          },
+          {
+            id: 'r2',
+            q_vi: 'Theo đoạn văn, yếu tố nào thường âm thầm làm giảm biên lợi nhuận gộp (Gross Margin) từ 80% xuống 60%?',
+            q_en: 'According to the passage, what quietly erodes gross margins from 80% down to 60%?',
+            options: [
+              'Underestimating Technical Debt and SLA support expenses',
+              'Paying annual taxes early',
+              'Holding too much Working Capital',
+              'Offering annual upfront billing'
+            ],
+            correct: 0
+          },
+          {
+            id: 'r3',
+            q_vi: 'Vai trò cầu nối của một Phó Giám đốc hiệu quả được mô tả như thế nào?',
+            q_en: 'How is the bridging role of an effective Deputy Director described?',
+            options: [
+              'Aligning engineering roadmaps with quarterly financial discipline',
+              'Writing all source code personally',
+              'Eliminating the finance department',
+              'Focusing solely on top-line ARR'
+            ],
+            correct: 0
+          }
+        ]
+      },
+      writing: [
+        {
+          id: 'w1',
+          levelTag: 'Topic 1 • Education (Cơ bản)',
+          prompt_vi: 'Giáo dục & Học tập suốt đời: Tại sao việc học thêm kỹ năng mới (như ngoại ngữ hoặc tài chính) ở độ tuổi trưởng thành lại quan trọng? (Viết ngắn 3–5 câu bằng tiếng Anh)',
+          prompt_en: 'Education & Lifelong Learning: Why is learning new skills (such as English or finance) important later in one’s career? (Write 3–5 short sentences)',
+          targetKeywords: ['career', 'adapt', 'learning', 'growth', 'opportunity', 'confidence', 'global']
+        },
+        {
+          id: 'w2',
+          levelTag: 'Topic 2 • Society & Work (Cơ bản)',
+          prompt_vi: 'Xã hội & Công việc: Công nghệ làm việc từ xa (remote/hybrid work) mang lại lợi ích và thách thức gì cho sự gắn kết nhân sự? (3–5 câu)',
+          prompt_en: 'Society & Work: What is one benefit and one challenge of remote or hybrid work for team collaboration? (3–5 sentences)',
+          targetKeywords: ['flexibility', 'communication', 'balance', 'team', 'productivity', 'culture', 'challenge']
+        },
+        {
+          id: 'w3',
+          levelTag: 'Topic 3 • Digital Business (Trung cấp)',
+          prompt_vi: 'Chuyển đổi số doanh nghiệp: Theo bạn, khó khăn lớn nhất khi một doanh nghiệp truyền thống áp dụng phần mềm quản trị mới là gì? (3–5 câu)',
+          prompt_en: 'Digital Transformation: In your view, what is the biggest hurdle when a business adopts new management software? (3–5 sentences)',
+          targetKeywords: ['change', 'training', 'cost', 'adoption', 'process', 'efficiency', 'employees']
+        },
+        {
+          id: 'w4',
+          levelTag: 'Topic 4 • Economics & Cash Flow (Nâng cao)',
+          prompt_vi: 'Kinh tế & Tài chính: Trong giai đoạn kinh tế biến động, doanh nghiệp nên ưu tiên tăng trưởng doanh thu nhanh hay bảo vệ dòng tiền (cash flow)? Hãy nêu quan điểm. (4–6 câu)',
+          prompt_en: 'Economics & Cash Flow: During economic uncertainty, should a company prioritize rapid revenue growth or protecting cash flow? Share your view. (4–6 sentences)',
+          targetKeywords: ['cash flow', 'risk', 'sustainable', 'liquidity', 'growth', 'margin', 'stability', 'cost']
+        },
+        {
+          id: 'w5',
+          levelTag: 'Topic 5 • Corporate Finance Strategy (Chuyên sâu)',
+          prompt_vi: 'Chiến lược Tài chính Công ty Phần mềm: Là Phó Giám đốc định hướng Tài chính, bạn sẽ đánh giá một đề xuất đầu tư dự án công nghệ mới dựa trên những tiêu chí nào? (4–6 câu)',
+          prompt_en: 'Corporate Finance Strategy: As a finance-focused Deputy Director at a software firm, what criteria would you use to evaluate a new tech investment proposal? (4–6 sentences)',
+          targetKeywords: ['roi', 'payback', 'budget', 'risk', 'revenue', 'opex', 'alignment', 'strategy', 'ebitda']
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'finlingo_exec_state_v1';
+    const DEFAULT_STATE = {
+      lang: 'vi',
+      theme: 'light',
+      activeTab: 'learn',
+      userName: 'Phó Giám đốc',
+      userEmail: '',
+      secondEmail: 'chinguyenlop5.4@gmail.com',
+      reportFrequency: 'weekly',
+      claudeApiKey: '',
+      claudeModel: 'claude-sonnet-4-20250514',
+      streak: 3,
+      xp: 120,
+      lastActiveDate: new Date().toISOString().slice(0, 10),
+      simulatedDaysAway: 0, // 0 = daily active; >= 3 triggers >2-day Hard Discipline Mode
+      placementCompleted: false,
+      cefrLevel: 'B1',
+      selectedTrack: 'combined',
+      customTopic: '',
+      completedLessons: [],
+      masteredTerms: ['saas'],
+      skillScores: { listening: 68, speaking: 62, reading: 74, writing: 65 },
+      weeklyXP: [30, 45, 0, 60, 40, 50, 35],
+      weakAreas: ['Writing concise financial arguments', 'Speaking fluency on OpEx/CapEx'],
+      strongAreas: ['Reading SaaS & financial reports', 'Core business vocabulary'],
+      testHistory: [],
+      notes: [
+        {
+          id: 'note_1',
+          title: 'Thuật ngữ cốt lõi: SaaS, ARR & EBITDA',
+          tag: 'Finance & Tech',
+          pinned: true,
+          updatedAt: new Date().toLocaleDateString('vi-VN'),
+          content: '- ARR (Annual Recurring Revenue): Doanh thu định kỳ hàng năm, chỉ số quan trọng nhất khi đánh giá công ty phần mềm.\n- CapEx vs OpEx: Thuê hạ tầng Cloud (AWS/GCP) tính vào OpEx, mua máy chủ cứng tính vào CapEx.\n- EBITDA: Lợi nhuận trước lãi vay, thuế và khấu hao.\n- Ghi nhớ: Luôn gắn câu chuyện kỹ thuật với tác động lên dòng tiền (Free Cash Flow).'
+        },
+        {
+          id: 'note_2',
+          title: 'Mẫu câu phản biện lịch sự khi họp Ban Giám đốc',
+          tag: 'Executive Meetings',
+          pinned: false,
+          updatedAt: new Date().toLocaleDateString('vi-VN'),
+          content: '1. "I appreciate the ambitious target; could we also stress-test a more conservative scenario?"\n2. "Could we break down the OpEx variance between cloud hosting and licensing?"\n3. "From a risk-adjusted perspective, what is the payback period?"'
+        }
+      ],
+      activeNoteId: 'note_1'
+    };
+
+    let state = loadState();
+    let activeTimerInterval = null;
+    let skillChartInstance = null;
+    let xpChartInstance = null;
+    let glossaryFilter = 'all';
+    let glossarySearch = '';
+    let noteSearch = '';
+    let recognitionObj = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function t(key, vars = {}) {
+      const dict = I18N[state.lang] || I18N.vi;
+      let str = dict[key] || key;
+      Object.keys(vars).forEach(k => { str = str.replace(`{${k}}`, vars[k]); });
+      return str;
+    }
+
+    // Discipline Calculation: > 2 days away => Escalated Hard Mode
+    function getDaysAway() {
+      if (state.simulatedDaysAway > 0) return state.simulatedDaysAway;
+      try {
+        const last = new Date(state.lastActiveDate);
+        const now = new Date();
+        const diff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+        return Math.max(0, diff);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function isDisciplineHardMode() {
+      return getDaysAway() > 2;
+    }
+
+    function markStudiedToday() {
+      state.lastActiveDate = new Date().toISOString().slice(0, 10);
+      if (state.simulatedDaysAway > 2) {
+        state.simulatedDaysAway = 0;
+        showToast(
+          state.lang === 'vi'
+            ? 'Tuyệt vời! Bạn đã quay lại nhịp học — chế độ chuẩn đã được khôi phục.'
+            : 'Great discipline! You are back on track — standard mode restored.',
+          'success'
+        );
+      }
+      saveState();
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES: TOAST, MODAL, SPEECH, BACKEND/AI CALLER
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const styles = {
+        success: 'bg-duo-green text-white border-duo-greenDark',
+        warning: 'bg-duo-orange text-white border-duo-orangeDark',
+        error: 'bg-duo-red text-white border-duo-redDark',
+        info: 'bg-slate-800 text-white border-slate-900 dark:bg-white dark:text-slate-900'
+      };
+      el.className = `fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-3 rounded-2xl shadow-xl border-2 font-bold text-sm flex items-center gap-2.5 max-w-sm ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${type === 'success' ? '✅' : type === 'warning' ? '⚠️' : type === 'error' ? '❌' : '💡'}</span><span>${escapeHtml(msg)}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalContainer').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      if (activeTimerInterval) {
+        clearInterval(activeTimerInterval);
+        activeTimerInterval = null;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function speakText(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast(state.lang === 'vi' ? 'Trình duyệt không hỗ trợ đọc âm thanh.' : 'Speech synthesis is not supported in this browser.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Detect if deployed on Vercel (HTTPS domain) vs local/Canvas preview
+    function canCallVercelApi() {
+      try {
+        const host = window.location.hostname || '';
+        return window.location.protocol === 'https:' && host.length > 0 && !host.includes('googleusercontent') && !host.includes('sandbox');
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Smart AI Analysis (Calls Vercel Python /api/analyze -> Claude API when deployed, otherwise rich local analyzer)
+    async function analyzeWithAI(payload) {
+      if (canCallVercelApi()) {
+        try {
+          const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...payload,
+              lang: state.lang,
+              hardMode: isDisciplineHardMode(),
+              apiKey: state.claudeApiKey || undefined,
+              model: state.claudeModel
+            })
+          });
+          if (res.ok) return await res.json();
+        } catch (e) {
+          // Graceful fallback to local analyzer
+        }
+      }
+      return localAIAnalyze(payload);
+    }
+
+    function localAIAnalyze(payload) {
+      if (payload.type === 'writing_eval') {
+        const text = (payload.text || '').trim();
+        const words = text.split(/\s+/).filter(Boolean);
+        const wordCount = words.length;
+        const lower = text.toLowerCase();
+        const matched = (payload.keywords || []).filter(k => lower.includes(k));
+        const hasConnectors = /(however|therefore|moreover|while|although|because|firstly|in addition|consequently)/i.test(text);
+        let score = 40;
+        if (wordCount >= 25) score += 20;
+        else if (wordCount >= 12) score += 10;
+        score += Math.min(25, matched.length * 8);
+        if (hasConnectors) score += 15;
+        if (wordCount < 6) score = 20;
+        score = Math.min(100, score);
+
+        const viFeedback = wordCount < 10
+          ? 'Câu trả lời còn quá ngắn. Hãy viết ít nhất 3–5 câu nêu rõ quan điểm và 1 ví dụ thực tế trong doanh nghiệp.'
+          : `Độ dài tốt (${wordCount} từ). ${matched.length > 0 ? 'Đã sử dụng trúng thuật ngữ trọng tâm: ' + matched.join(', ') + '.' : 'Nên bổ sung thêm từ khóa chuyên ngành như: ' + (payload.keywords || []).slice(0, 3).join(', ') + '.'} ${hasConnectors ? 'Có dùng từ nối lập luận mạch lạc.' : 'Gợi ý nâng cấp: thêm từ nối như "However", "From a financial perspective", "Consequently" để tăng sắc thái lãnh đạo.'}`;
+        const enFeedback = wordCount < 10
+          ? 'Response is too brief. Aim for 3–5 clear sentences stating your stance plus one business example.'
+          : `Good length (${wordCount} words). ${matched.length > 0 ? 'Strong use of target vocabulary: ' + matched.join(', ') + '.' : 'Try incorporating key terms such as: ' + (payload.keywords || []).slice(0, 3).join(', ') + '.'} ${hasConnectors ? 'Clear logical connectors detected.' : 'Upgrade tip: add executive connectors like "However", "From a financial perspective", or "Consequently".'}`;
+        return { score, feedback_vi: viFeedback, feedback_en: enFeedback };
+      }
+      return {
+        score: payload.isCorrect ? 100 : 35,
+        feedback_vi: payload.explain_vi || 'Đã phân tích câu trả lời.',
+        feedback_en: payload.explain_en || 'Answer analyzed.'
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & CHROME RENDERING
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'learn', icon: 'map', labelKey: 'nav_learn' },
+      { id: 'tests', icon: 'clipboard-check', labelKey: 'nav_tests' },
+      { id: 'glossary', icon: 'book-open', labelKey: 'nav_glossary' },
+      { id: 'notes', icon: 'notebook-pen', labelKey: 'nav_notes' },
+      { id: 'reports', icon: 'bar-chart-3', labelKey: 'nav_reports' },
+      { id: 'settings', icon: 'sliders-horizontal', labelKey: 'nav_settings' }
+    ];
+
+    function renderChrome() {
+      // Theme
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('langLabel').textContent = state.lang === 'vi' ? 'VI → EN' : 'EN → VI';
+
+      // Translate static nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+
+      // Sidebar & Header metrics
+      document.getElementById('sidebarUserName').textContent = state.userName;
+      document.getElementById('sidebarLevelBadge').textContent = state.placementCompleted
+        ? `CEFR: ${state.cefrLevel}`
+        : (state.lang === 'vi' ? 'Chưa kiểm tra đầu vào' : 'Placement pending');
+      document.getElementById('sidebarStreak').textContent = state.streak;
+      document.getElementById('sidebarXP').textContent = state.xp;
+      document.getElementById('headerStreak').textContent = state.streak;
+      document.getElementById('headerXP').textContent = state.xp;
+
+      // Discipline Status Pill & Banner
+      const hard = isDisciplineHardMode();
+      const daysAway = getDaysAway();
+      const pill = document.getElementById('disciplineStatusPill');
+      const banner = document.getElementById('disciplineBanner');
+      if (hard) {
+        pill.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border-2 bg-red-50 dark:bg-red-500/15 border-red-300 dark:border-red-500/40 text-red-600 dark:text-red-400';
+        pill.innerHTML = `<span>🔥</span><span>${t('mode_hard')}</span>`;
+        banner.classList.remove('hidden');
+        document.getElementById('disciplineBannerTitle').textContent = t('disc_title', { days: daysAway });
+        document.getElementById('disciplineBannerDesc').textContent = t('disc_desc');
+        document.getElementById('disciplineBannerAction').textContent = t('disc_btn');
+      } else {
+        pill.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border-2 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400';
+        pill.innerHTML = `<span>🛡️</span><span>${t('mode_normal')}</span>`;
+        banner.classList.add('hidden');
+      }
+
+      // Desktop Nav
+      document.getElementById('desktopNav').innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button data-nav="${item.id}" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-extrabold text-sm transition-all border-2 ${
+            active
+              ? 'bg-sky-50 dark:bg-sky-500/15 text-duo-blue border-sky-200 dark:border-sky-500/40'
+              : 'border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+          }">
+            <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
+            <span class="truncate">${t(item.labelKey)}</span>
+          </button>`;
+      }).join('');
+
+      // Mobile Nav
+      document.getElementById('mobileNav').innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button data-nav="${item.id}" class="flex flex-col items-center justify-center px-2 py-1 rounded-xl text-[10px] font-extrabold ${
+            active ? 'text-duo-blue bg-sky-50 dark:bg-sky-500/15' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i>
+            <span class="truncate max-w-[56px]">${t(item.labelKey).split(' ')[0]}</span>
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-nav');
+          saveState();
+          renderAll();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. VIEW 1: LEARNING PATH (DUOLINGO-STYLE)
+    // =========================================================================
+    // Fix clean week days HTML helper
+    function buildLearnHTML() {
+      const hard = isDisciplineHardMode();
+      const track = CURRICULUM_TRACKS[state.selectedTrack] || CURRICULUM_TRACKS.combined;
+      const filteredLessons = LESSONS_DB.filter(l => l.track.includes(state.selectedTrack));
+      const completedCount = filteredLessons.filter(l => state.completedLessons.includes(l.id)).length;
+      const progressPct = filteredLessons.length ? Math.round((completedCount / filteredLessons.length) * 100) : 0;
+      const dailyPhrase = EXECUTIVE_PHRASES[new Date().getDate() % EXECUTIVE_PHRASES.length];
+      const dayLabels = state.lang === 'vi' ? ['T2','T3','T4','T5','T6','T7','CN'] : ['M','T','W','T','F','S','S'];
+
+      return `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-8 space-y-6">
+            <div class="rounded-3xl p-6 bg-gradient-to-br ${hard ? 'from-red-600 to-orange-500' : 'from-duo-green to-emerald-600'} text-white shadow-lg relative overflow-hidden">
+              <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold mb-2">
+                    <span>${hard ? '⚡' : '🎯'}</span>
+                    <span>${hard ? t('hard_tag') : t('normal_tag')}</span>
+                    ${state.placementCompleted ? `<span>• CEFR ${state.cefrLevel}</span>` : ''}
+                  </div>
+                  <h1 class="text-xl sm:text-2xl font-black leading-tight">${state.lang === 'vi' ? track.title_vi : track.title_en}</h1>
+                  <p class="text-sm text-white/90 mt-1 max-w-xl">${state.lang === 'vi' ? track.desc_vi : track.desc_en}</p>
+                  ${state.customTopic ? `<div class="mt-2 text-xs font-bold bg-black/20 inline-block px-3 py-1 rounded-xl">✨ ${state.lang === 'vi' ? 'Chủ đề ưu tiên:' : 'Custom focus:'} ${escapeHtml(state.customTopic)}</div>` : ''}
+                </div>
+                <div class="flex flex-col gap-2 shrink-0">
+                  ${!state.placementCompleted
+                    ? `<button id="openPlacementFromLearn" class="duo-btn px-4 py-2.5 rounded-2xl bg-white text-emerald-700 font-extrabold text-xs sm:text-sm border-b-4 border-emerald-200 shadow-sm">🚀 ${t('placement_cta')}</button>`
+                    : `<span class="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-extrabold text-center">✅ ${t('placement_done_badge')} (${state.cefrLevel})</span>`
+                  }
+                  <button id="openTopicSelectorBtn" class="duo-btn px-4 py-2 rounded-2xl bg-black/20 hover:bg-black/30 text-white font-bold text-xs border-2 border-white/30">
+                    🎯 ${t('change_topic')}
+                  </button>
+                </div>
+              </div>
+              <div class="mt-5">
+                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                  <span>${state.lang === 'vi' ? 'Tiến độ lộ trình hiện tại' : 'Current Track Progress'}</span>
+                  <span>${completedCount}/${filteredLessons.length} (${progressPct}%)</span>
+                </div>
+                <div class="w-full h-3.5 bg-black/20 rounded-full overflow-hidden">
+                  <div class="h-full bg-duo-gold rounded-full transition-all duration-500" style="width:${Math.max(6, progressPct)}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-2 mb-6 flex-wrap">
+                <h2 class="font-black text-lg">${state.lang === 'vi' ? 'Bản đồ bài học chi tiết' : 'Detailed Learning Roadmap'}</h2>
+                <span class="text-xs font-bold px-3 py-1 rounded-full ${hard ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}">
+                  ${hard ? (state.lang === 'vi' ? 'Bài tập mức C1 (Kỷ luật)' : 'C1 Hard Drills Active') : (state.lang === 'vi' ? 'Bài tập chuẩn theo trình độ' : 'Adaptive Standard Drills')}
+                </span>
+              </div>
+
+              <div class="space-y-4">
+                ${filteredLessons.map((lesson, idx) => {
+                  const done = state.completedLessons.includes(lesson.id);
+                  const isNext = !done && (idx === 0 || state.completedLessons.includes(filteredLessons[idx - 1].id));
+                  const offsetClass = idx % 2 === 0 ? 'sm:mr-10' : 'sm:ml-10';
+                  return `
+                    <div class="${offsetClass} flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl border-2 transition-all ${
+                      done
+                        ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30'
+                        : isNext
+                          ? 'bg-sky-50/80 dark:bg-sky-500/10 border-duo-blue shadow-sm'
+                          : 'bg-slate-50 dark:bg-duo-darkBg border-slate-200 dark:border-duo-darkBorder'
+                    }">
+                      <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <button data-lesson-id="${lesson.id}" class="path-node shrink-0 w-14 h-14 rounded-full flex items-center justify-center font-black text-lg text-white border-b-4 ${
+                          done
+                            ? 'bg-duo-gold border-duo-goldDark text-slate-900'
+                            : isNext
+                              ? (hard ? 'bg-duo-red border-duo-redDark pulse-active' : 'bg-duo-green border-duo-greenDark pulse-active')
+                              : 'bg-duo-blue border-duo-blueDark'
+                        }">
+                          ${done ? '★' : idx + 1}
+                        </button>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Unit ${lesson.unit} • ${lesson.duration}</span>
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">+${lesson.xp} XP</span>
+                            ${hard ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300">C1 HARD</span>` : ''}
+                          </div>
+                          <h3 class="font-extrabold text-sm sm:text-base mt-0.5">${state.lang === 'vi' ? lesson.title_vi : lesson.title_en}</h3>
+                          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${(state.lang === 'vi' ? lesson.concept_vi : lesson.concept_en).replace(/\*\*/g, '')}</p>
+                        </div>
+                      </div>
+                      <button data-lesson-id="${lesson.id}" class="duo-btn shrink-0 px-4 py-2.5 rounded-2xl font-extrabold text-xs border-b-4 ${
+                        done
+                          ? 'bg-duo-gold border-duo-goldDark text-slate-900'
+                          : hard
+                            ? 'bg-duo-red border-duo-redDark text-white'
+                            : 'bg-duo-green border-duo-greenDark text-white'
+                      }">
+                        ${done ? t('review_lesson') : t('start_lesson')}
+                      </button>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 space-y-5">
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-duo-purple">💬 ${t('daily_phrase_title')}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300">${dailyPhrase.tag}</span>
+              </div>
+              <p class="font-extrabold text-base leading-snug text-slate-800 dark:text-white">"${dailyPhrase.en}"</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">${dailyPhrase.vi}</p>
+              <div class="mt-4 flex gap-2">
+                <button id="speakDailyPhraseBtn" class="duo-btn flex-1 py-2 px-3 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-duo-blue border-2 border-b-4 border-sky-200 dark:border-sky-500/30 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                  🔊 ${t('listen_btn')}
+                </button>
+                <button id="saveDailyPhraseBtn" class="duo-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-duo-darkBg text-slate-700 dark:text-slate-200 border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder font-extrabold text-xs flex items-center justify-center gap-1.5">
+                  📝 ${t('add_to_note')}
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-black text-sm">🔥 ${state.lang === 'vi' ? 'Kỷ luật học tập hàng ngày' : 'Daily Discipline Meter'}</h3>
+                <span class="text-xs font-extrabold ${hard ? 'text-duo-red' : 'text-duo-green'}">${hard ? (state.lang === 'vi' ? 'Vắng >2 ngày' : '>2 days away') : (state.lang === 'vi' ? 'Đúng nhịp' : 'On Track')}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                ${state.lang === 'vi'
+                  ? 'Học đều mỗi ngày giúp duy trì độ khó chuẩn và giữ chuỗi Streak. Nếu quá 2 ngày không vào học, hệ thống sẽ tăng độ khó bài học & bài kiểm tra để nhắc nhở kỷ luật.'
+                  : 'Studying daily keeps your streak alive and difficulty balanced. Being away >2 days automatically escalates lesson & test difficulty.'}
+              </p>
+              <div class="mt-4 grid grid-cols-7 gap-1.5 text-center">
+                ${dayLabels.map((d, i) => `
+                  <div class="py-2 rounded-xl text-[11px] font-extrabold ${i < Math.min(7, state.streak) ? 'bg-orange-100 dark:bg-orange-500/20 text-duo-orange' : 'bg-slate-100 dark:bg-duo-darkBg text-slate-400'}">
+                    <div>${d}</div>
+                    <div class="mt-0.5">${i < Math.min(7, state.streak) ? '🔥' : '·'}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5 space-y-2.5">
+              <h3 class="font-black text-sm mb-2">⚡ ${state.lang === 'vi' ? 'Truy cập nhanh' : 'Quick Actions'}</h3>
+              <button id="quickGoTests" class="duo-btn w-full py-2.5 px-4 rounded-2xl bg-duo-blue text-white border-b-4 border-duo-blueDark font-extrabold text-xs text-left flex items-center justify-between">
+                <span>⏱️ ${state.lang === 'vi' ? 'Làm bài kiểm tra nhanh 15 phút' : 'Take 15-Min Quick Practice Test'}</span><span>→</span>
+              </button>
+              <button id="quickGoNotes" class="duo-btn w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-duo-darkBg text-slate-800 dark:text-slate-100 border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder font-extrabold text-xs text-left flex items-center justify-between">
+                <span>🗒️ ${state.lang === 'vi' ? 'Mở sổ Ghi chú bài học' : 'Open Lesson Notes'}</span><span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Topic Selector Modal ("Bạn muốn học về chủ đề gì?")
+    function openTopicSelectorModal() {
+      openModal(`
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-duo-blue mb-1">AI Curriculum Builder</div>
+              <h2 class="text-xl sm:text-2xl font-black">${t('topic_question_title')}</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t('topic_question_sub', { level: state.cefrLevel })}</p>
+            </div>
+            <button id="closeTopicModalBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            ${Object.entries(CURRICULUM_TRACKS).map(([key, info]) => `
+              <button data-pick-track="${key}" class="text-left p-4 rounded-2xl border-2 transition-all ${
+                state.selectedTrack === key
+                  ? 'border-duo-green bg-emerald-50 dark:bg-emerald-500/15'
+                  : 'border-slate-200 dark:border-duo-darkBorder hover:border-duo-blue'
+              }">
+                <div class="font-extrabold text-sm">${state.lang === 'vi' ? info.title_vi : info.title_en}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${state.lang === 'vi' ? info.desc_vi : info.desc_en}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs font-extrabold mb-1.5">${state.lang === 'vi' ? 'Hoặc nhập chủ đề cụ thể bạn muốn ưu tiên thêm (tùy chọn):' : 'Or enter a specific topic you want to prioritize (optional):'}</label>
+            <input id="customTopicInput" type="text" value="${escapeHtml(state.customTopic)}" placeholder="${state.lang === 'vi' ? 'VD: Thuyết trình ngân sách Quý 1, Đọc hợp đồng SaaS, M&A...' : 'e.g., Q1 Budget Presentation, SaaS Contracts, M&A...'}" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-medium focus:outline-none focus:border-duo-blue" />
+          </div>
+
+          <div class="flex justify-end gap-3">
+            <button id="cancelTopicModalBtn" class="px-5 py-2.5 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">${state.lang === 'vi' ? 'Đóng' : 'Cancel'}</button>
+            <button id="saveTopicBtn" class="duo-btn px-6 py-2.5 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">${t('build_curriculum')}</button>
+          </div>
+        </div>
+      `);
+
+      let picked = state.selectedTrack;
+      document.querySelectorAll('[data-pick-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          picked = btn.getAttribute('data-pick-track');
+          document.querySelectorAll('[data-pick-track]').forEach(b => {
+            b.className = 'text-left p-4 rounded-2xl border-2 transition-all ' + (
+              b.getAttribute('data-pick-track') === picked
+                ? 'border-duo-green bg-emerald-50 dark:bg-emerald-500/15'
+                : 'border-slate-200 dark:border-duo-darkBorder hover:border-duo-blue'
+            );
+          });
+        });
+      });
+
+      document.getElementById('closeTopicModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelTopicModalBtn').addEventListener('click', closeModal);
+      document.getElementById('saveTopicBtn').addEventListener('click', () => {
+        state.selectedTrack = picked;
+        state.customTopic = document.getElementById('customTopicInput').value.trim();
+        saveState();
+        closeModal();
+        showToast(state.lang === 'vi' ? 'Đã cập nhật lộ trình học chi tiết theo mục tiêu của bạn!' : 'Detailed curriculum generated for your goal!', 'success');
+        renderAll();
+      });
+    }
+
+    // Interactive Lesson & Quick Quiz Modal
+    function openLessonModal(lessonId) {
+      const lesson = LESSONS_DB.find(l => l.id === lessonId);
+      if (!lesson) return;
+      const hard = isDisciplineHardMode();
+      const quizList = hard && lesson.questions.hard ? lesson.questions.hard : lesson.questions.normal;
+      const terms = lesson.keyTerms.map(id => GLOSSARY_TERMS.find(t => t.id === id)).filter(Boolean);
+
+      let step = 'brief'; // 'brief' -> 'quiz' -> 'done'
+      let qIdx = 0;
+      let selectedOpt = null;
+      let checked = false;
+      let correctCount = 0;
+
+      function renderLessonStep() {
+        if (step === 'brief') {
+          openModal(`
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${hard ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                  Unit ${lesson.unit} • ${hard ? t('hard_tag') : t('normal_tag')}
+                </span>
+                <button id="closeLessonBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">${state.lang === 'vi' ? lesson.title_vi : lesson.title_en}</h2>
+              <div class="mt-4 p-4 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border-2 border-sky-200 dark:border-sky-500/30 text-sm leading-relaxed">
+                ${(state.lang === 'vi' ? lesson.concept_vi : lesson.concept_en).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+              </div>
+
+              <h3 class="font-extrabold text-sm mt-6 mb-3">📚 ${state.lang === 'vi' ? 'Thuật ngữ trọng tâm trong bài' : 'Key Terms in This Lesson'}</h3>
+              <div class="space-y-2.5">
+                ${terms.map(term => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder flex items-start justify-between gap-3">
+                    <div>
+                      <div class="font-extrabold text-sm text-duo-blue">${term.term} <span class="text-xs font-normal text-slate-400">${term.pron}</span></div>
+                      <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${state.lang === 'vi' ? term.vi : term.en}</div>
+                      <div class="text-xs italic text-slate-500 mt-1">"${term.example}"</div>
+                    </div>
+                    <button data-speak="${escapeHtml(term.term + '. ' + term.example)}" class="p-2 rounded-xl bg-white dark:bg-duo-darkCard border border-slate-200 dark:border-duo-darkBorder hover:text-duo-blue shrink-0" title="Listen">🔊</button>
+                  </div>`).join('')}
+              </div>
+
+              <div class="mt-6 flex justify-between items-center gap-3">
+                <button id="saveLessonToNotesBtn" class="duo-btn px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-duo-darkBg border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder font-extrabold text-xs">
+                  📝 ${t('add_to_note')}
+                </button>
+                <button id="startQuizStepBtn" class="duo-btn px-6 py-3 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">
+                  ${t('quick_quiz')} →
+                </button>
+              </div>
+            </div>
+          `);
+
+          document.getElementById('closeLessonBtn').addEventListener('click', closeModal);
+          document.querySelectorAll('[data-speak]').forEach(b => b.addEventListener('click', () => speakText(b.getAttribute('data-speak'))));
+          document.getElementById('saveLessonToNotesBtn').addEventListener('click', () => {
+            createQuickNote(
+              state.lang === 'vi' ? lesson.title_vi : lesson.title_en,
+              terms.map(x => `- ${x.term}: ${state.lang === 'vi' ? x.vi : x.en}\n  VD: ${x.example}`).join('\n'),
+              'Lesson Notes'
+            );
+          });
+          document.getElementById('startQuizStepBtn').addEventListener('click', () => {
+            step = 'quiz';
+            renderLessonStep();
+          });
+        } else if (step === 'quiz') {
+          const q = quizList[qIdx];
+          const pct = Math.round(((qIdx + (checked ? 1 : 0)) / quizList.length) * 100);
+          openModal(`
+            <div class="p-6 sm:p-8">
+              <div class="flex items-center gap-3 mb-5">
+                <button id="closeQuizBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">✕</button>
+                <div class="flex-1 h-3.5 bg-slate-200 dark:bg-duo-darkBg rounded-full overflow-hidden">
+                  <div class="h-full bg-duo-green transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-extrabold text-slate-400">${qIdx + 1}/${quizList.length}</span>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-black mb-5">${state.lang === 'vi' ? q.q_vi : q.q_en}</h3>
+
+              <div class="space-y-3" id="quizOptions">
+                ${q.options.map((opt, idx) => {
+                  let cls = 'border-slate-200 dark:border-duo-darkBorder hover:border-duo-blue bg-white dark:bg-duo-darkBg';
+                  if (checked) {
+                    if (idx === q.correct) cls = 'border-duo-green bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200';
+                    else if (idx === selectedOpt) cls = 'border-duo-red bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300';
+                  } else if (idx === selectedOpt) {
+                    cls = 'border-duo-blue bg-sky-50 dark:bg-sky-500/20';
+                  }
+                  return `
+                    <button data-opt="${idx}" ${checked ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border-2 border-b-4 font-bold text-sm transition-all flex items-center gap-3 ${cls}">
+                      <span class="w-7 h-7 rounded-lg border-2 border-current/30 flex items-center justify-center text-xs font-black shrink-0">${String.fromCharCode(65 + idx)}</span>
+                      <span>${opt}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+
+              ${checked ? `
+                <div class="mt-5 p-4 rounded-2xl border-2 ${selectedOpt === q.correct ? 'bg-emerald-50 dark:bg-emerald-500/15 border-duo-green' : 'bg-red-50 dark:bg-red-500/15 border-duo-red'}">
+                  <div class="font-black text-sm mb-1">${selectedOpt === q.correct ? (state.lang === 'vi' ? '✅ Chính xác! Phân tích AI:' : '✅ Correct! AI Analysis:') : (state.lang === 'vi' ? '❌ Chưa chính xác — Phân tích AI:' : '❌ Not quite — AI Analysis:')}</div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${state.lang === 'vi' ? q.explain_vi : q.explain_en}</p>
+                </div>` : ''}
+
+              <div class="mt-6 flex justify-end">
+                ${!checked
+                  ? `<button id="checkAnswerBtn" ${selectedOpt === null ? 'disabled' : ''} class="duo-btn px-6 py-3 rounded-2xl font-extrabold text-sm border-b-4 ${selectedOpt === null ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 border-slate-300 dark:border-slate-800 cursor-not-allowed' : 'bg-duo-green text-white border-duo-greenDark'}">${t('submit_answer')}</button>`
+                  : `<button id="nextQuestionBtn" class="duo-btn px-6 py-3 rounded-2xl bg-duo-blue text-white font-extrabold text-sm border-b-4 border-duo-blueDark">${qIdx + 1 < quizList.length ? t('next_question') : t('finish_lesson')} →</button>`
+                }
+              </div>
+            </div>
+          `);
+
+          document.getElementById('closeQuizBtn').addEventListener('click', closeModal);
+          if (!checked) {
+            document.querySelectorAll('[data-opt]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                selectedOpt = Number(btn.getAttribute('data-opt'));
+                renderLessonStep();
+              });
+            });
+            const checkBtn = document.getElementById('checkAnswerBtn');
+            if (checkBtn) {
+              checkBtn.addEventListener('click', async () => {
+                if (selectedOpt === null) return;
+                checked = true;
+                if (selectedOpt === q.correct) correctCount++;
+                await analyzeWithAI({ type: 'quiz', isCorrect: selectedOpt === q.correct, explain_vi: q.explain_vi, explain_en: q.explain_en });
+                renderLessonStep();
+              });
+            }
+          } else {
+            document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+              if (qIdx + 1 < quizList.length) {
+                qIdx++;
+                selectedOpt = null;
+                checked = false;
+                renderLessonStep();
+              } else {
+                step = 'done';
+                if (!state.completedLessons.includes(lesson.id)) state.completedLessons.push(lesson.id);
+                state.xp += lesson.xp;
+                state.streak += 1;
+                state.weeklyXP[6] = (state.weeklyXP[6] || 0) + lesson.xp;
+                markStudiedToday();
+                saveState();
+                if (window.confetti) confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                renderLessonStep();
+              }
+            });
+          }
+        } else {
+          const acc = Math.round((correctCount / quizList.length) * 100);
+          openModal(`
+            <div class="p-8 text-center">
+              <div class="text-5xl mb-3">🏆</div>
+              <h2 class="text-2xl font-black text-duo-green">${state.lang === 'vi' ? 'Hoàn thành bài học!' : 'Lesson Complete!'}</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${state.lang === 'vi' ? lesson.title_vi : lesson.title_en}</p>
+              <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto my-6">
+                <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border-2 border-amber-200 dark:border-amber-500/30">
+                  <div class="text-xs font-extrabold text-amber-600">XP</div>
+                  <div class="text-2xl font-black text-duo-orange">+${lesson.xp}</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border-2 border-emerald-200 dark:border-emerald-500/30">
+                  <div class="text-xs font-extrabold text-emerald-600">${state.lang === 'vi' ? 'Độ chính xác' : 'Accuracy'}</div>
+                  <div class="text-2xl font-black text-duo-green">${acc}%</div>
+                </div>
+              </div>
+              <button id="doneLessonCloseBtn" class="duo-btn px-8 py-3 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">${state.lang === 'vi' ? 'Quay lại lộ trình' : 'Back to Roadmap'}</button>
+            </div>
+          `);
+          document.getElementById('doneLessonCloseBtn').addEventListener('click', () => {
+            closeModal();
+            renderAll();
+          });
+        }
+      }
+
+      renderLessonStep();
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: PLACEMENT TEST (60M, 4 SKILLS) & CUSTOM PRACTICE TESTS (15/30/60M)
+    // =========================================================================
+    function buildTestsHTML() {
+      const hard = isDisciplineHardMode();
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-black">${t('tests_title')}</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t('tests_sub')}</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 60-Min Initial Placement Test -->
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-duo-blue p-6 flex flex-col justify-between shadow-sm">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-500/20 text-duo-blue text-xs font-extrabold">⏱️ 60 ${state.lang === 'vi' ? 'phút' : 'mins'} • 4 Skills</span>
+                  ${state.placementCompleted ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">CEFR: ${state.cefrLevel}</span>` : ''}
+                </div>
+                <h2 class="text-xl font-black">${t('placement_card_title')}</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${t('placement_card_desc')}</p>
+                <div class="mt-4 grid grid-cols-2 gap-2 text-xs font-bold">
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg">🎧 1. Listening (Nghe)</div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg">🎙️ 2. Speaking (Nói)</div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg">📖 3. Reading (Đọc)</div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg">✍️ 4. Writing (5 Supplement Qs)</div>
+                </div>
+              </div>
+              <button id="startPlacementBtn" class="duo-btn mt-6 w-full py-3.5 rounded-2xl bg-duo-blue text-white font-extrabold text-sm border-b-4 border-duo-blueDark">
+                🚀 ${state.placementCompleted ? (state.lang === 'vi' ? 'Làm lại bài kiểm tra đầu vào (60p)' : 'Retake 60-Min Placement Test') : t('start_test')}
+              </button>
+            </div>
+
+            <!-- Custom Duration Practice Tests (15 / 30 / 60 mins) -->
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full ${hard ? 'bg-red-100 text-red-700' : 'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300'} text-xs font-extrabold">
+                    ${hard ? '🔥 ' + t('hard_tag') : '⚡ Adaptive Practice'}
+                  </span>
+                </div>
+                <h2 class="text-xl font-black">${t('practice_card_title')}</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${t('practice_card_desc')}</p>
+
+                <div class="mt-5 grid grid-cols-3 gap-3">
+                  <button data-practice-min="15" class="duo-btn p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border-2 border-b-4 border-emerald-300 dark:border-emerald-500/40 text-center hover:scale-[1.02]">
+                    <div class="text-2xl font-black text-duo-green">15p</div>
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1">${state.lang === 'vi' ? 'Nhanh' : 'Sprint'}</div>
+                  </button>
+                  <button data-practice-min="30" class="duo-btn p-4 rounded-2xl bg-sky-50 dark:bg-sky-500/15 border-2 border-b-4 border-sky-300 dark:border-sky-500/40 text-center hover:scale-[1.02]">
+                    <div class="text-2xl font-black text-duo-blue">30p</div>
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1">${state.lang === 'vi' ? 'Tiêu chuẩn' : 'Standard'}</div>
+                  </button>
+                  <button data-practice-min="60" class="duo-btn p-4 rounded-2xl bg-orange-50 dark:bg-orange-500/15 border-2 border-b-4 border-orange-300 dark:border-orange-500/40 text-center hover:scale-[1.02]">
+                    <div class="text-2xl font-black text-duo-orange">60p</div>
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1">${state.lang === 'vi' ? 'Đầy đủ 4 kỹ năng' : 'Full Mock'}</div>
+                  </button>
+                </div>
+              </div>
+              <div class="mt-5 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-duo-darkBg p-3 rounded-xl">
+                💡 ${state.lang === 'vi'
+                  ? 'Kết quả mỗi bài kiểm tra được AI phân tích chi tiết và tự động tổng hợp vào báo cáo gửi 2 email.'
+                  : 'Every completed test is analyzed by AI and automatically folded into your periodic dual-email report.'}
+              </div>
+            </div>
+          </div>
+
+          <!-- Test History -->
+          <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6">
+            <h3 class="font-black text-base mb-4">📊 ${state.lang === 'vi' ? 'Lịch sử bài kiểm tra đã làm' : 'Completed Assessment History'}</h3>
+            ${state.testHistory.length === 0
+              ? `<p class="text-sm text-slate-500 dark:text-slate-400">${state.lang === 'vi' ? 'Bạn chưa hoàn thành bài kiểm tra nào. Hãy bắt đầu bằng bài kiểm tra đầu vào 60 phút hoặc bài luyện 15 phút!' : 'No completed tests yet. Start with the 60-minute Placement Test or a 15-minute sprint!'}</p>`
+              : `<div class="overflow-x-auto">
+                  <table class="w-full text-left text-sm">
+                    <thead>
+                      <tr class="border-b-2 border-slate-100 dark:border-duo-darkBorder text-xs text-slate-400 uppercase">
+                        <th class="py-2 pr-4">${state.lang === 'vi' ? 'Ngày' : 'Date'}</th>
+                        <th class="py-2 pr-4">${state.lang === 'vi' ? 'Bài kiểm tra' : 'Assessment'}</th>
+                        <th class="py-2 pr-4">${state.lang === 'vi' ? 'Chế độ' : 'Mode'}</th>
+                        <th class="py-2 pr-4">${state.lang === 'vi' ? 'Điểm tổng' : 'Overall'}</th>
+                        <th class="py-2">CEFR</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-duo-darkBorder">
+                      ${state.testHistory.map(h => `
+                        <tr>
+                          <td class="py-3 pr-4 text-xs text-slate-500">${h.date}</td>
+                          <td class="py-3 pr-4 font-bold">${h.name}</td>
+                          <td class="py-3 pr-4"><span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${h.hardMode ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${h.hardMode ? 'Hard' : 'Normal'}</span></td>
+                          <td class="py-3 pr-4 font-black text-duo-blue">${h.overall}/100</td>
+                          <td class="py-3 font-extrabold">${h.cefr}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // Launch Full 4-Skill Test Modal (supports Placement 60m and Practice 15m/30m/60m)
+    function launchAssessmentModal(durationMins, isPlacement = false) {
+      let secondsLeft = durationMins * 60;
+      let currentSection = 'listening'; // listening, speaking, reading, writing
+      const sections = durationMins === 15 ? ['listening', 'reading', 'writing'] : ['listening', 'speaking', 'reading', 'writing'];
+      const writingCount = durationMins === 15 ? 2 : durationMins === 30 ? 3 : 5;
+      const writingPrompts = PLACEMENT_TEST.writing.slice(0, writingCount);
+      const hard = isDisciplineHardMode();
+
+      const answers = {
+        listening: {},
+        speaking: { s1: '', s2: '' },
+        reading: {},
+        writing: {}
+      };
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderSectionBody() {
+        if (currentSection === 'listening') {
+          return `
+            <div class="space-y-4">
+              <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-500/15 border-2 border-sky-200 dark:border-sky-500/30">
+                <div class="font-extrabold text-sm mb-2">🎧 ${state.lang === 'vi' ? 'Bản tin Tài chính Quý 3 (Nhấn nghe để làm bài)' : 'Q3 Financial Briefing Audio (Press Play)'}</div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="playAudioNormal" class="duo-btn px-4 py-2 rounded-xl bg-duo-blue text-white font-extrabold text-xs border-b-4 border-duo-blueDark">▶ ${state.lang === 'vi' ? 'Nghe tốc độ chuẩn (1.0x)' : 'Play Normal (1.0x)'}</button>
+                  <button id="playAudioSlow" class="duo-btn px-4 py-2 rounded-xl bg-white dark:bg-duo-darkCard text-duo-blue font-extrabold text-xs border-2 border-sky-300">🐢 ${state.lang === 'vi' ? 'Nghe chậm (0.82x)' : 'Play Slow (0.82x)'}</button>
+                  <button id="stopAudioBtn" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">⏹ Stop</button>
+                </div>
+              </div>
+              ${PLACEMENT_TEST.listening.questions.map((q, i) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="font-bold text-sm mb-2.5">${i + 1}. ${state.lang === 'vi' ? q.q_vi : q.q_en}</div>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, oi) => `
+                      <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold ${answers.listening[q.id] === oi ? 'border-duo-blue bg-sky-50 dark:bg-sky-500/15' : 'border-slate-200 dark:border-duo-darkBorder bg-white dark:bg-duo-darkCard'}">
+                        <input type="radio" name="l_${q.id}" value="${oi}" ${answers.listening[q.id] === oi ? 'checked' : ''} class="accent-duo-blue" />
+                        <span>${opt}</span>
+                      </label>`).join('')}
+                  </div>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        if (currentSection === 'speaking') {
+          return `
+            <div class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                🎙️ ${state.lang === 'vi'
+                  ? 'Nhấn nút micro để nói trực tiếp (trình duyệt sẽ tự chuyển giọng nói thành chữ để AI chấm), hoặc gõ nội dung câu trả lời nếu bạn đang ở nơi cần yên tĩnh.'
+                  : 'Tap the microphone to speak aloud (live speech-to-text for AI grading), or type your spoken response if you are in a quiet space.'}
+              </div>
+              ${PLACEMENT_TEST.speaking.map((sp, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder space-y-2.5">
+                  <div class="font-extrabold text-sm">Speaking ${idx + 1}: ${state.lang === 'vi' ? sp.prompt_vi : sp.prompt_en}</div>
+                  <div class="flex items-center gap-2">
+                    <button data-mic="${sp.id}" class="duo-btn px-4 py-2 rounded-xl bg-duo-red text-white font-extrabold text-xs border-b-4 border-duo-redDark">🎙️ ${state.lang === 'vi' ? 'Bắt đầu nói (Mic)' : 'Start Speaking'}</button>
+                    <button data-read-prompt="${escapeHtml(sp.prompt_en)}" class="px-3 py-2 rounded-xl bg-white dark:bg-duo-darkCard border border-slate-200 dark:border-duo-darkBorder text-xs font-bold">🔊 ${state.lang === 'vi' ? 'Nghe đề' : 'Read Prompt'}</button>
+                  </div>
+                  <textarea data-speak-input="${sp.id}" rows="3" placeholder="${state.lang === 'vi' ? 'Nội dung bạn nói sẽ hiện ở đây (hoặc gõ trực tiếp bằng tiếng Anh)...' : 'Your spoken transcript appears here (or type directly)...'}" class="w-full p-3 rounded-xl bg-white dark:bg-duo-darkCard border-2 border-slate-200 dark:border-duo-darkBorder text-sm focus:outline-none focus:border-duo-blue">${escapeHtml(answers.speaking[sp.id] || '')}</textarea>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        if (currentSection === 'reading') {
+          return `
+            <div class="space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm leading-relaxed">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-duo-blue mb-1.5">📖 Reading Passage</div>
+                <p>${PLACEMENT_TEST.reading.passage}</p>
+              </div>
+              ${PLACEMENT_TEST.reading.questions.map((q, i) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="font-bold text-sm mb-2.5">${i + 1}. ${state.lang === 'vi' ? q.q_vi : q.q_en}</div>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, oi) => `
+                      <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold ${answers.reading[q.id] === oi ? 'border-duo-blue bg-sky-50 dark:bg-sky-500/15' : 'border-slate-200 dark:border-duo-darkBorder bg-white dark:bg-duo-darkCard'}">
+                        <input type="radio" name="r_${q.id}" value="${oi}" ${answers.reading[q.id] === oi ? 'checked' : ''} class="accent-duo-blue" />
+                        <span>${opt}</span>
+                      </label>`).join('')}
+                  </div>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        // Writing (5 Short-Answer Supplement Essays)
+        return `
+          <div class="space-y-4">
+            <div class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/30 text-xs font-semibold text-purple-800 dark:text-purple-200">
+              ✍️ ${state.lang === 'vi'
+                ? `Phần Viết gồm ${writingPrompts.length} câu trả lời ngắn (dạng Supplement Essay), đi từ chủ đề đời sống/giáo dục đến kinh tế & tài chính doanh nghiệp.`
+                : `Writing consists of ${writingPrompts.length} short-answer supplement-essay prompts, progressing from education/society to economics and corporate finance.`}
+            </div>
+            ${writingPrompts.map((wp, idx) => `
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300">${wp.levelTag}</span>
+                  <span class="text-[11px] text-slate-400" id="wc_${wp.id}">${(answers.writing[wp.id] || '').trim().split(/\s+/).filter(Boolean).length} words</span>
+                </div>
+                <div class="font-bold text-sm">${idx + 1}. ${state.lang === 'vi' ? wp.prompt_vi : wp.prompt_en}</div>
+                <textarea data-write-input="${wp.id}" rows="3" placeholder="${state.lang === 'vi' ? 'Viết quan điểm ngắn gọn bằng tiếng Anh (3–5 câu)...' : 'Write your concise opinion in English (3–5 sentences)...'}" class="w-full p-3 rounded-xl bg-white dark:bg-duo-darkCard border-2 border-slate-200 dark:border-duo-darkBorder text-sm focus:outline-none focus:border-duo-blue">${escapeHtml(answers.writing[wp.id] || '')}</textarea>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      function renderTestModal() {
+        openModal(`
+          <div class="p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-duo-darkBorder">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider ${hard ? 'text-duo-red' : 'text-duo-blue'}">
+                  ${isPlacement ? (state.lang === 'vi' ? 'Bài kiểm tra đầu vào' : 'Placement Test') : (state.lang === 'vi' ? 'Bài kiểm tra luyện tập' : 'Practice Test')} (${durationMins}p) ${hard ? '• HARD MODE' : ''}
+                </div>
+                <div class="font-black text-lg mt-0.5" id="testTimerDisplay">⏱️ ${formatTime(secondsLeft)}</div>
+              </div>
+              <button id="exitTestBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕ ${state.lang === 'vi' ? 'Thoát' : 'Exit'}</button>
+            </div>
+
+            <!-- Section Tabs -->
+            <div class="flex gap-2 overflow-x-auto py-3">
+              ${sections.map(sec => `
+                <button data-sec="${sec}" class="px-3.5 py-2 rounded-xl text-xs font-extrabold capitalize border-2 shrink-0 ${
+                  currentSection === sec
+                    ? 'bg-duo-blue text-white border-duo-blueDark'
+                    : 'bg-slate-100 dark:bg-duo-darkBg text-slate-600 dark:text-slate-300 border-transparent'
+                }">${sec}</button>`).join('')}
+            </div>
+
+            <div class="my-3">${renderSectionBody()}</div>
+
+            <div class="pt-4 border-t border-slate-200 dark:border-duo-darkBorder flex items-center justify-between gap-3">
+              <div class="text-xs text-slate-400">${state.lang === 'vi' ? 'Chuyển qua lại các phần tự do trước khi nộp bài.' : 'Switch freely between sections before submitting.'}</div>
+              <button id="submitFullTestBtn" class="duo-btn px-6 py-3 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">
+                ✅ ${state.lang === 'vi' ? 'Nộp bài & Chấm điểm AI' : 'Submit & AI Grade'}
+              </button>
+            </div>
+          </div>
+        `);
+
+        // Bind section switching
+        document.getElementById('exitTestBtn').addEventListener('click', closeModal);
+        document.querySelectorAll('[data-sec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentSection = btn.getAttribute('data-sec');
+            renderTestModal();
+          });
+        });
+
+        // Listening controls
+        const pNorm = document.getElementById('playAudioNormal');
+        const pSlow = document.getElementById('playAudioSlow');
+        const pStop = document.getElementById('stopAudioBtn');
+        if (pNorm) pNorm.addEventListener('click', () => speakText(PLACEMENT_TEST.listening.script, hard ? 1.12 : 0.96));
+        if (pSlow) pSlow.addEventListener('click', () => speakText(PLACEMENT_TEST.listening.script, 0.8));
+        if (pStop) pStop.addEventListener('click', () => window.speechSynthesis && window.speechSynthesis.cancel());
+
+        // Radio inputs
+        PLACEMENT_TEST.listening.questions.forEach(q => {
+          document.querySelectorAll(`input[name="l_${q.id}"]`).forEach(inp => {
+            inp.addEventListener('change', () => { answers.listening[q.id] = Number(inp.value); });
+          });
+        });
+        PLACEMENT_TEST.reading.questions.forEach(q => {
+          document.querySelectorAll(`input[name="r_${q.id}"]`).forEach(inp => {
+            inp.addEventListener('change', () => { answers.reading[q.id] = Number(inp.value); });
+          });
+        });
+
+        // Speaking controls
+        document.querySelectorAll('[data-read-prompt]').forEach(b => b.addEventListener('click', () => speakText(b.getAttribute('data-read-prompt'))));
+        document.querySelectorAll('[data-speak-input]').forEach(ta => {
+          ta.addEventListener('input', () => { answers.speaking[ta.getAttribute('data-speak-input')] = ta.value; });
+        });
+        document.querySelectorAll('[data-mic]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const spId = btn.getAttribute('data-mic');
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+              showToast(state.lang === 'vi' ? 'Trình duyệt không hỗ trợ nhận diện giọng nói — bạn có thể gõ trực tiếp vào ô bên dưới.' : 'Speech recognition unavailable — you can type your answer below.', 'warning');
+              return;
+            }
+            if (recognitionObj) { try { recognitionObj.stop(); } catch (e) {} }
+            recognitionObj = new SpeechRec();
+            recognitionObj.lang = 'en-US';
+            recognitionObj.interimResults = false;
+            btn.textContent = state.lang === 'vi' ? '🔴 Đang nghe...' : '🔴 Listening...';
+            recognitionObj.onresult = (e) => {
+              const transcript = e.results[0][0].transcript;
+              answers.speaking[spId] = ((answers.speaking[spId] || '') + ' ' + transcript).trim();
+              const ta = document.querySelector(`[data-speak-input="${spId}"]`);
+              if (ta) ta.value = answers.speaking[spId];
+              btn.textContent = state.lang === 'vi' ? '🎙️ Nói tiếp' : '🎙️ Speak More';
+            };
+            recognitionObj.onerror = () => {
+              btn.textContent = state.lang === 'vi' ? '🎙️ Bắt đầu nói (Mic)' : '🎙️ Start Speaking';
+            };
+            recognitionObj.start();
+          });
+        });
+
+        // Writing inputs
+        document.querySelectorAll('[data-write-input]').forEach(ta => {
+          ta.addEventListener('input', () => {
+            const id = ta.getAttribute('data-write-input');
+            answers.writing[id] = ta.value;
+            const wcEl = document.getElementById(`wc_${id}`);
+            if (wcEl) wcEl.textContent = `${ta.value.trim().split(/\s+/).filter(Boolean).length} words`;
+          });
+        });
+
+        // Submit & AI Grade
+        document.getElementById('submitFullTestBtn').addEventListener('click', async () => {
+          if (activeTimerInterval) clearInterval(activeTimerInterval);
+
+          // Score Listening
+          let lCorrect = 0;
+          PLACEMENT_TEST.listening.questions.forEach(q => { if (answers.listening[q.id] === q.correct) lCorrect++; });
+          const lScore = Math.round((lCorrect / PLACEMENT_TEST.listening.questions.length) * 100);
+
+          // Score Reading
+          let rCorrect = 0;
+          PLACEMENT_TEST.reading.questions.forEach(q => { if (answers.reading[q.id] === q.correct) rCorrect++; });
+          const rScore = Math.round((rCorrect / PLACEMENT_TEST.reading.questions.length) * 100);
+
+          // Score Speaking
+          let sScore = state.skillScores.speaking;
+          if (sections.includes('speaking')) {
+            let sTotal = 0;
+            for (const sp of PLACEMENT_TEST.speaking) {
+              const res = await analyzeWithAI({ type: 'writing_eval', text: answers.speaking[sp.id] || '', keywords: sp.keywords });
+              sTotal += res.score;
+            }
+            sScore = Math.round(sTotal / PLACEMENT_TEST.speaking.length);
+          }
+
+          // Score Writing (5 Supplement Essays)
+          const writingFeedbacks = [];
+          let wTotal = 0;
+          for (const wp of writingPrompts) {
+            const res = await analyzeWithAI({ type: 'writing_eval', text: answers.writing[wp.id] || '', keywords: wp.targetKeywords });
+            wTotal += res.score;
+            writingFeedbacks.push({ tag: wp.levelTag, score: res.score, fb: state.lang === 'vi' ? res.feedback_vi : res.feedback_en });
+          }
+          const wScore = Math.round(wTotal / writingPrompts.length);
+
+          const overall = Math.round((lScore + rScore + sScore + wScore) / 4);
+          const cefr = overall >= 85 ? 'C1' : overall >= 70 ? 'B2' : overall >= 52 ? 'B1' : 'A2';
+
+          // Update State
+          state.skillScores = { listening: lScore, speaking: sScore, reading: rScore, writing: wScore };
+          state.cefrLevel = cefr;
+          if (isPlacement) state.placementCompleted = true;
+          state.xp += durationMins * 2;
+          state.testHistory.unshift({
+            date: new Date().toLocaleDateString('vi-VN'),
+            name: isPlacement ? `Placement Test (60p)` : `Practice Test (${durationMins}p)`,
+            hardMode: hard,
+            overall,
+            cefr
+          });
+          // Update strengths / weaknesses
+          const entries = Object.entries(state.skillScores).sort((a, b) => a[1] - b[1]);
+          state.weakAreas = [`${entries[0][0].toUpperCase()} (${entries[0][1]}%)`, `${entries[1][0].toUpperCase()} (${entries[1][1]}%)`];
+          state.strongAreas = [`${entries[3][0].toUpperCase()} (${entries[3][1]}%)`, `${entries[2][0].toUpperCase()} (${entries[2][1]}%)`];
+          markStudiedToday();
+          saveState();
+          if (window.confetti) confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+
+          // Show Detailed AI Diagnostic Result
+          openModal(`
+            <div class="p-6 sm:p-8">
+              <div class="text-center mb-6">
+                <div class="inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs mb-2">AI Diagnostic Report</div>
+                <h2 class="text-2xl font-black">${state.lang === 'vi' ? 'Kết quả đánh giá:' : 'Assessment Result:'} <span class="text-duo-blue">CEFR ${cefr}</span> (${overall}/100)</h2>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="text-xs text-slate-400 font-bold">Listening</div>
+                  <div class="text-xl font-black text-duo-blue">${lScore}%</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="text-xs text-slate-400 font-bold">Speaking</div>
+                  <div class="text-xl font-black text-duo-purple">${sScore}%</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="text-xs text-slate-400 font-bold">Reading</div>
+                  <div class="text-xl font-black text-duo-green">${rScore}%</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder">
+                  <div class="text-xs text-slate-400 font-bold">Writing</div>
+                  <div class="text-xl font-black text-duo-orange">${wScore}%</div>
+                </div>
+              </div>
+
+              <h3 class="font-extrabold text-sm mb-2.5">🤖 ${state.lang === 'vi' ? 'Phân tích AI cho phần Viết (Supplement Essays):' : 'AI Writing Analysis:'}</h3>
+              <div class="space-y-2 mb-6 max-h-52 overflow-y-auto pr-1">
+                ${writingFeedbacks.map(wf => `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder text-xs">
+                    <div class="flex justify-between font-extrabold mb-1">
+                      <span>${wf.tag}</span>
+                      <span class="text-duo-blue">${wf.score}/100</span>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-300">${wf.fb}</p>
+                  </div>`).join('')}
+              </div>
+
+              <div class="flex flex-col sm:flex-row justify-end gap-3">
+                <button id="closeResultOnlyBtn" class="px-5 py-2.5 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">${state.lang === 'vi' ? 'Đóng' : 'Close'}</button>
+                <button id="goPickTopicAfterTest" class="duo-btn px-6 py-3 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">
+                  🎯 ${state.lang === 'vi' ? 'Tiếp theo: Chọn chủ đề bạn muốn học →' : 'Next: Choose Your Focus Topic →'}
+                </button>
+              </div>
+            </div>
+          `);
+
+          document.getElementById('closeResultOnlyBtn').addEventListener('click', () => { closeModal(); renderAll(); });
+          document.getElementById('goPickTopicAfterTest').addEventListener('click', () => {
+            state.activeTab = 'learn';
+            saveState();
+            openTopicSelectorModal();
+          });
+        });
+      }
+
+      renderTestModal();
+
+      // Start countdown timer
+      if (activeTimerInterval) clearInterval(activeTimerInterval);
+      activeTimerInterval = setInterval(() => {
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        const el = document.getElementById('testTimerDisplay');
+        if (el) el.textContent = `⏱️ ${formatTime(secondsLeft)}`;
+        if (secondsLeft === 0) {
+          clearInterval(activeTimerInterval);
+          showToast(state.lang === 'vi' ? 'Hết giờ làm bài! Hãy nhấn Nộp bài để xem điểm.' : 'Time is up! Click Submit to view your results.', 'warning');
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: CORPORATE FINANCE & SOFTWARE GLOSSARY / FLASHCARDS
+    // =========================================================================
+    function buildGlossaryHTML() {
+      const filtered = GLOSSARY_TERMS.filter(item => {
+        const matchCat = glossaryFilter === 'all' || item.cat === glossaryFilter;
+        const q = glossarySearch.toLowerCase();
+        const matchText = !q || item.term.toLowerCase().includes(q) || item.vi.toLowerCase().includes(q) || item.en.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-black">${t('glossary_title')}</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t('glossary_sub')}</p>
+            </div>
+            <div class="text-xs font-extrabold px-3.5 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 self-start">
+              ✅ ${state.lang === 'vi' ? 'Đã thuộc:' : 'Mastered:'} ${state.masteredTerms.length}/${GLOSSARY_TERMS.length}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="glossarySearchInput" type="text" value="${escapeHtml(glossarySearch)}" placeholder="${state.lang === 'vi' ? 'Tìm thuật ngữ (VD: EBITDA, SaaS, API, Cash Flow...)' : 'Search terms (e.g., EBITDA, SaaS, API, Cash Flow...)'}" class="flex-1 px-4 py-2.5 rounded-2xl bg-white dark:bg-duo-darkCard border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-medium focus:outline-none focus:border-duo-blue" />
+            <div class="flex gap-2 overflow-x-auto">
+              ${[
+                { id: 'all', vi: 'Tất cả', en: 'All' },
+                { id: 'finance', vi: 'Tài chính DN', en: 'Corporate Finance' },
+                { id: 'tech', vi: 'Phần mềm / Tech', en: 'Software / Tech' },
+                { id: 'exec', vi: 'Điều hành', en: 'Executive' }
+              ].map(c => `
+                <button data-gcat="${c.id}" class="px-4 py-2 rounded-2xl text-xs font-extrabold border-2 shrink-0 ${
+                  glossaryFilter === c.id
+                    ? 'bg-duo-blue text-white border-duo-blueDark'
+                    : 'bg-white dark:bg-duo-darkCard text-slate-600 dark:text-slate-300 border-slate-200 dark:border-duo-darkBorder'
+                }">${state.lang === 'vi' ? c.vi : c.en}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(item => {
+              const mastered = state.masteredTerms.includes(item.id);
+              return `
+                <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 ${mastered ? 'border-duo-green' : 'border-slate-200 dark:border-duo-darkBorder'} p-5 flex flex-col justify-between transition-all hover:shadow-md">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${item.cat === 'finance' ? 'bg-amber-100 text-amber-700' : item.cat === 'tech' ? 'bg-sky-100 text-sky-700' : 'bg-purple-100 text-purple-700'}">${item.cat}</span>
+                        <h3 class="font-black text-base mt-1.5">${item.term}</h3>
+                        <div class="text-xs text-slate-400 font-medium">${item.pron}</div>
+                      </div>
+                      <button data-speak-term="${escapeHtml(item.term + '. ' + item.example)}" class="p-2 rounded-xl bg-slate-100 dark:bg-duo-darkBg hover:text-duo-blue" title="Listen">🔊</button>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${state.lang === 'vi' ? item.vi : item.en}</p>
+                    <p class="text-xs italic text-slate-500 dark:text-slate-400 mt-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg">"${item.example}"</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 dark:border-duo-darkBorder flex items-center justify-between gap-2">
+                    <button data-master-term="${item.id}" class="text-xs font-extrabold px-3 py-1.5 rounded-xl ${mastered ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 dark:bg-duo-darkBg text-slate-600 dark:text-slate-300'}">
+                      ${mastered ? '✓ ' + (state.lang === 'vi' ? 'Đã thuộc' : 'Mastered') : '+ ' + (state.lang === 'vi' ? 'Đánh dấu thuộc' : 'Mark Mastered')}
+                    </button>
+                    <button data-note-term="${item.id}" class="text-xs font-bold text-duo-blue hover:underline">📝 ${t('add_to_note')}</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: LAPTOP-STYLE NOTES APP
+    // =========================================================================
+    function createQuickNote(title, content, tag = 'General') {
+      const id = 'note_' + Date.now();
+      state.notes.unshift({
+        id,
+        title,
+        tag,
+        pinned: false,
+        updatedAt: new Date().toLocaleDateString('vi-VN'),
+        content
+      });
+      state.activeNoteId = id;
+      saveState();
+      showToast(state.lang === 'vi' ? 'Đã lưu vào sổ Ghi chú!' : 'Saved to Notes!', 'success');
+    }
+
+    function buildNotesHTML() {
+      const q = noteSearch.toLowerCase();
+      const sortedNotes = [...state.notes]
+        .filter(n => !q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      let activeNote = state.notes.find(n => n.id === state.activeNoteId) || sortedNotes[0] || null;
+      if (activeNote) state.activeNoteId = activeNote.id;
+
+      return `
+        <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder overflow-hidden shadow-sm min-h-[72vh] grid grid-cols-1 md:grid-cols-12">
+          <!-- Left Sidebar (macOS / Laptop Notes list) -->
+          <div class="md:col-span-4 border-b-2 md:border-b-0 md:border-r-2 border-slate-200 dark:border-duo-darkBorder flex flex-col bg-slate-50/70 dark:bg-duo-darkBg/60">
+            <div class="p-4 border-b border-slate-200 dark:border-duo-darkBorder space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-black text-base">🗒️ ${t('notes_title')}</h2>
+                <button id="createNewNoteBtn" class="duo-btn px-3 py-1.5 rounded-xl bg-duo-green text-white font-extrabold text-xs border-b-4 border-duo-greenDark">+ ${t('notes_new')}</button>
+              </div>
+              <input id="noteSearchInput" type="text" value="${escapeHtml(noteSearch)}" placeholder="${t('notes_search')}" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-duo-darkCard border border-slate-200 dark:border-duo-darkBorder text-xs font-medium focus:outline-none focus:border-duo-blue" />
+            </div>
+            <div class="flex-1 overflow-y-auto p-2.5 space-y-1.5 max-h-[55vh] md:max-h-none">
+              ${sortedNotes.map(n => `
+                <button data-select-note="${n.id}" class="w-full text-left p-3 rounded-2xl transition-all border-2 ${
+                  activeNote && activeNote.id === n.id
+                    ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40'
+                    : 'bg-white dark:bg-duo-darkCard border-transparent hover:border-slate-200 dark:hover:border-duo-darkBorder'
+                }">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-extrabold text-xs truncate">${n.pinned ? '📌 ' : ''}${escapeHtml(n.title || 'Untitled Note')}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${n.updatedAt}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">${escapeHtml(n.content || '...')}</div>
+                  <span class="inline-block mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-duo-darkBg text-slate-500">${escapeHtml(n.tag || 'General')}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Right Editor Pane -->
+          <div class="md:col-span-8 flex flex-col">
+            ${activeNote ? `
+              <div class="p-4 border-b border-slate-200 dark:border-duo-darkBorder flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <select id="noteTagSelect" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg text-xs font-bold border border-slate-200 dark:border-duo-darkBorder">
+                    ${['Finance & Tech', 'Executive Meetings', 'Lesson Notes', 'Vocabulary', 'General'].map(tg => `<option value="${tg}" ${activeNote.tag === tg ? 'selected' : ''}>${tg}</option>`).join('')}
+                  </select>
+                  <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400" id="noteSaveStatus">✓ ${t('notes_save')}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="pinNoteBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">${activeNote.pinned ? '📌 Unpin' : '📌 Pin'}</button>
+                  <button id="insertBulletBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg text-xs font-bold" title="Bullet">• List</button>
+                  <button id="insertTimestampBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg text-xs font-bold" title="Date">🕒 Date</button>
+                  <button id="exportNoteBtn" class="px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-duo-blue text-xs font-extrabold">⬇ ${t('notes_export')}</button>
+                  <button id="deleteNoteBtn" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-500/15 text-duo-red text-xs font-extrabold">🗑 ${t('notes_delete')}</button>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col gap-3">
+                <input id="noteTitleInput" type="text" value="${escapeHtml(activeNote.title)}" placeholder="${state.lang === 'vi' ? 'Tiêu đề ghi chú...' : 'Note title...'}" class="text-xl font-black bg-transparent focus:outline-none border-b border-transparent focus:border-slate-200 pb-1" />
+                <textarea id="noteContentInput" class="flex-1 min-h-[340px] w-full bg-transparent text-sm leading-relaxed focus:outline-none resize-none" placeholder="${state.lang === 'vi' ? 'Viết ghi chú bài học, từ vựng, hoặc mẫu câu họp tại đây...' : 'Write your lesson notes, vocabulary, or meeting phrases here...'}">${escapeHtml(activeNote.content)}</textarea>
+              </div>
+            ` : `<div class="p-10 text-center text-slate-400 text-sm">${state.lang === 'vi' ? 'Nhấn "Tạo ghi chú mới" để bắt đầu.' : 'Click "New Note" to start writing.'}</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. VIEW 5: PROGRESS ANALYTICS & DUAL-EMAIL REPORT CENTER
+    // =========================================================================
+    function buildReportEmailText() {
+      const hard = isDisciplineHardMode();
+      return `FinLingo — Báo cáo Tiến độ Học Tiếng Anh (Executive Finance & Tech)
+Học viên: ${state.userName} | Trình độ hiện tại: CEFR ${state.cefrLevel}
+Chuỗi học (Streak): ${state.streak} ngày | Tổng XP: ${state.xp} XP
+Trạng thái kỷ luật: ${hard ? 'CẢNH BÁO (Vắng >2 ngày — Đã tăng độ khó)' : 'Tốt (Học đều đặn)'}
+
+1. Điểm 4 kỹ năng:
+- Listening (Nghe): ${state.skillScores.listening}/100
+- Speaking (Nói): ${state.skillScores.speaking}/100
+- Reading (Đọc): ${state.skillScores.reading}/100
+- Writing (Viết): ${state.skillScores.writing}/100
+
+2. Tiến bộ & Điểm mạnh:
+- ${state.strongAreas.join('\n- ')}
+- Đã hoàn thành ${state.completedLessons.length}/${LESSONS_DB.length} bài học chuyên sâu và thuộc ${state.masteredTerms.length}/${GLOSSARY_TERMS.length} thuật ngữ Tài chính – Phần mềm.
+
+3. Điểm yếu cần cải thiện tuần tới:
+- ${state.weakAreas.join('\n- ')}
+- Khuyến nghị AI: Tập trung luyện thêm phần Viết trả lời ngắn (Supplement Essay) về dòng tiền (Cash Flow / OpEx) và thực hành nói 5 phút mỗi ngày.`;
+    }
+
+    function buildReportsHTML() {
+      const reportBody = buildReportEmailText();
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-black">${t('reports_title')}</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t('reports_sub')}</p>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5">
+              <h3 class="font-black text-sm mb-3">🎯 ${state.lang === 'vi' ? 'Biểu đồ năng lực 4 kỹ năng' : '4-Skill Proficiency Breakdown'}</h3>
+              <div class="relative h-64">
+                <canvas id="skillRadarChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-5">
+              <h3 class="font-black text-sm mb-3">📈 ${state.lang === 'vi' ? 'Hoạt động & XP 7 ngày gần nhất' : '7-Day Study Activity & XP'}</h3>
+              <div class="relative h-64">
+                <canvas id="weeklyXpChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Strengths & Weaknesses + Dual Email Config -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6 space-y-4">
+              <h3 class="font-black text-base">📧 ${state.lang === 'vi' ? 'Cấu hình gửi báo cáo định kỳ (2 Email)' : 'Periodic Dual-Email Report Config'}</h3>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">${state.lang === 'vi' ? 'Email 1 — Người học (Mẹ):' : 'Email 1 — Learner:'}</label>
+                <input id="reportEmail1" type="email" value="${escapeHtml(state.userEmail)}" placeholder="email-cua-me@company.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-medium focus:outline-none focus:border-duo-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">${state.lang === 'vi' ? 'Email 2 — Người theo dõi (Mặc định):' : 'Email 2 — Accountability Partner:'}</label>
+                <input id="reportEmail2" type="email" value="${escapeHtml(state.secondEmail)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-bold text-duo-blue focus:outline-none focus:border-duo-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">${state.lang === 'vi' ? 'Tần suất gửi tự động (Vercel Cron):' : 'Automated Frequency (Vercel Cron):'}</label>
+                <select id="reportFreqSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-bold">
+                  <option value="weekly" ${state.reportFrequency === 'weekly' ? 'selected' : ''}>${state.lang === 'vi' ? 'Hàng tuần (Chủ nhật 20:00)' : 'Weekly (Sunday 8:00 PM)'}</option>
+                  <option value="biweekly" ${state.reportFrequency === 'biweekly' ? 'selected' : ''}>${state.lang === 'vi' ? '2 tuần / lần' : 'Bi-weekly'}</option>
+                  <option value="monthly" ${state.reportFrequency === 'monthly' ? 'selected' : ''}>${state.lang === 'vi' ? 'Hàng tháng' : 'Monthly'}</option>
+                </select>
+              </div>
+              <div class="pt-2 flex flex-col gap-2">
+                <button id="sendReportNowBtn" class="duo-btn w-full py-3 rounded-2xl bg-duo-green text-white font-extrabold text-sm border-b-4 border-duo-greenDark">📤 ${t('send_report_now')}</button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="copyReportBtn" class="duo-btn py-2.5 rounded-xl bg-slate-100 dark:bg-duo-darkBg border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder font-extrabold text-xs">📋 ${t('copy_report')}</button>
+                  <button id="openMailtoBtn" class="duo-btn py-2.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-duo-blue border-2 border-b-4 border-sky-200 dark:border-sky-500/30 font-extrabold text-xs">✉️ ${t('open_mailto')}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-black text-base">📄 ${state.lang === 'vi' ? 'Xem trước nội dung Email báo cáo AI' : 'AI Email Report Preview'}</h3>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">To: 2 emails</span>
+              </div>
+              <pre class="flex-1 p-4 rounded-2xl bg-slate-50 dark:bg-duo-darkBg border border-slate-200 dark:border-duo-darkBorder text-xs leading-relaxed whitespace-pre-wrap font-sans overflow-y-auto max-h-80">${escapeHtml(reportBody)}</pre>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initReportCharts() {
+      const isDark = state.theme === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.08)';
+      const textColor = isDark ? '#CBD5E1' : '#475569';
+
+      const ctx1 = document.getElementById('skillRadarChart');
+      if (ctx1 && window.Chart) {
+        if (skillChartInstance) skillChartInstance.destroy();
+        skillChartInstance = new Chart(ctx1, {
+          type: 'radar',
+          data: {
+            labels: ['Listening', 'Speaking', 'Reading', 'Writing'],
+            datasets: [{
+              label: `CEFR ${state.cefrLevel}`,
+              data: [state.skillScores.listening, state.skillScores.speaking, state.skillScores.reading, state.skillScores.writing],
+              backgroundColor: 'rgba(28, 176, 246, 0.22)',
+              borderColor: '#1CB0F6',
+              borderWidth: 3,
+              pointBackgroundColor: '#58CC02',
+              pointRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0, max: 100,
+                grid: { color: gridColor },
+                angleLines: { color: gridColor },
+                pointLabels: { color: textColor, font: { weight: 'bold', size: 12 } },
+                ticks: { display: false }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      const ctx2 = document.getElementById('weeklyXpChart');
+      if (ctx2 && window.Chart) {
+        if (xpChartInstance) xpChartInstance.destroy();
+        xpChartInstance = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: state.lang === 'vi' ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+              label: 'XP',
+              data: state.weeklyXP,
+              backgroundColor: '#58CC02',
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: textColor, font: { weight: 'bold' } } },
+              y: { grid: { color: gridColor }, ticks: { color: textColor } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 11. VIEW 6: SETTINGS (CLAUDE API, DISCIPLINE SIMULATOR, BACKUP)
+    // =========================================================================
+    function buildSettingsHTML() {
+      const hard = isDisciplineHardMode();
+      return `
+        <div class="space-y-6 max-w-4xl">
+          <div>
+            <h1 class="text-2xl font-black">${t('settings_title')}</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${t('settings_sub')}</p>
+          </div>
+
+          <!-- Claude API Configuration -->
+          <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="font-black text-base">🤖 ${state.lang === 'vi' ? 'Cấu hình biến Claude API (Anthropic)' : 'Claude API Variable Configuration'}</h2>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full ${canCallVercelApi() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${canCallVercelApi() ? 'Vercel Python API Connected' : 'Local Preview Engine Active'}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              ${state.lang === 'vi'
+                ? 'Khi deploy lên Vercel, hãy khai báo biến môi trường CLAUDE_API_KEY (hoặc ANTHROPIC_API_KEY) trong Vercel Dashboard để backend Python (/api/analyze.py) tự động gọi Claude API bảo mật. Bạn cũng có thể lưu khóa tùy chọn tại đây cho phiên cá nhân.'
+                : 'When deployed on Vercel, set CLAUDE_API_KEY (or ANTHROPIC_API_KEY) in Vercel Environment Variables so the Python serverless backend (/api/analyze.py) calls Claude securely.'}
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-extrabold mb-1">CLAUDE_API_KEY</label>
+                <input id="claudeKeyInput" type="password" value="${escapeHtml(state.claudeApiKey)}" placeholder="sk-ant-api03-..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-mono focus:outline-none focus:border-duo-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold mb-1">Claude Model</label>
+                <select id="claudeModelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-bold">
+                  <option value="claude-sonnet-4-20250514" ${state.claudeModel === 'claude-sonnet-4-20250514' ? 'selected' : ''}>claude-sonnet-4-20250514 (Recommended)</option>
+                  <option value="claude-3-5-sonnet-latest" ${state.claudeModel === 'claude-3-5-sonnet-latest' ? 'selected' : ''}>claude-3-5-sonnet-latest</option>
+                  <option value="claude-3-5-haiku-latest" ${state.claudeModel === 'claude-3-5-haiku-latest' ? 'selected' : ''}>claude-3-5-haiku-latest (Fastest)</option>
+                </select>
+              </div>
+            </div>
+            <button id="saveApiSettingsBtn" class="duo-btn px-5 py-2.5 rounded-2xl bg-duo-blue text-white font-extrabold text-xs border-b-4 border-duo-blueDark">💾 ${state.lang === 'vi' ? 'Lưu cấu hình API' : 'Save API Config'}</button>
+          </div>
+
+          <!-- Discipline Engine (>2 Days Absence) Simulator -->
+          <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-orange-300 dark:border-orange-500/40 p-6 space-y-4">
+            <h2 class="font-black text-base">🔥 ${state.lang === 'vi' ? 'Kiểm thử Cơ chế Kỷ luật (Vắng học > 2 ngày)' : 'Discipline Engine Tester (>2 Days Away)'}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              ${state.lang === 'vi'
+                ? 'Thử chuyển đổi trạng thái bên dưới để xem ngay cách giao diện, bài học và bài kiểm tra tự động tăng độ khó lên mức C1 khi người dùng nghỉ quá 2 ngày.'
+                : 'Toggle below to preview how the UI, lessons, and assessments automatically escalate to C1 Hard Mode when the learner is away for more than 2 days.'}
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button id="simDailyBtn" class="duo-btn px-4 py-2.5 rounded-2xl font-extrabold text-xs border-b-4 ${!hard ? 'bg-duo-green text-white border-duo-greenDark' : 'bg-slate-100 dark:bg-duo-darkBg text-slate-700 dark:text-slate-200 border-slate-300 dark:border-duo-darkBorder'}">
+                🛡️ ${state.lang === 'vi' ? 'Học đều mỗi ngày (Bình thường)' : 'Daily Active (Normal Mode)'}
+              </button>
+              <button id="simAwayBtn" class="duo-btn px-4 py-2.5 rounded-2xl font-extrabold text-xs border-b-4 ${hard ? 'bg-duo-red text-white border-duo-redDark' : 'bg-red-50 dark:bg-red-500/15 text-red-600 border-red-200 dark:border-red-500/30'}">
+                ⚠️ ${state.lang === 'vi' ? 'Mô phỏng vắng 3 ngày (Tăng độ khó C1)' : 'Simulate 3 Days Away (Hard Mode)'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Profile & Local Data Backup -->
+          <div class="bg-white dark:bg-duo-darkCard rounded-3xl border-2 border-slate-200 dark:border-duo-darkBorder p-6 space-y-4">
+            <h2 class="font-black text-base">👤 ${state.lang === 'vi' ? 'Hồ sơ người dùng duy nhất & Sao lưu' : 'Single-User Profile & Data Backup'}</h2>
+            <div>
+              <label class="block text-xs font-extrabold mb-1">${state.lang === 'vi' ? 'Tên hiển thị:' : 'Display Name:'}</label>
+              <input id="profileNameInput" type="text" value="${escapeHtml(state.userName)}" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-duo-darkBg border-2 border-slate-200 dark:border-duo-darkBorder text-sm font-bold" />
+            </div>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button id="saveProfileNameBtn" class="duo-btn px-4 py-2 rounded-xl bg-duo-green text-white font-extrabold text-xs border-b-4 border-duo-greenDark">${state.lang === 'vi' ? 'Lưu tên' : 'Save Name'}</button>
+              <button id="exportJsonBtn" class="duo-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-duo-darkBg border-2 border-b-4 border-slate-300 dark:border-duo-darkBorder font-extrabold text-xs">⬇ ${state.lang === 'vi' ? 'Xuất dữ liệu (.json)' : 'Export Backup (.json)'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. MASTER RENDER & EVENT BINDING
+    // =========================================================================
+    function renderAll() {
+      renderChrome();
+      const main = document.getElementById('mainContent');
+
+      if (state.activeTab === 'learn') {
+        main.innerHTML = buildLearnHTML();
+        const openPlace = document.getElementById('openPlacementFromLearn');
+        if (openPlace) openPlace.addEventListener('click', () => launchAssessmentModal(60, true));
+        document.getElementById('openTopicSelectorBtn').addEventListener('click', openTopicSelectorModal);
+        document.querySelectorAll('[data-lesson-id]').forEach(btn => {
+          btn.addEventListener('click', () => openLessonModal(btn.getAttribute('data-lesson-id')));
+        });
+        const dailyPhrase = EXECUTIVE_PHRASES[new Date().getDate() % EXECUTIVE_PHRASES.length];
+        document.getElementById('speakDailyPhraseBtn').addEventListener('click', () => speakText(dailyPhrase.en, 0.92));
+        document.getElementById('saveDailyPhraseBtn').addEventListener('click', () => {
+          createQuickNote('Executive Phrase — ' + dailyPhrase.tag, `"${dailyPhrase.en}"\n\nNghĩa: ${dailyPhrase.vi}`, 'Executive Meetings');
+        });
+        document.getElementById('quickGoTests').addEventListener('click', () => launchAssessmentModal(15, false));
+        document.getElementById('quickGoNotes').addEventListener('click', () => { state.activeTab = 'notes'; saveState(); renderAll(); });
+      } else if (state.activeTab === 'tests') {
+        main.innerHTML = buildTestsHTML();
+        document.getElementById('startPlacementBtn').addEventListener('click', () => launchAssessmentModal(60, true));
+        document.querySelectorAll('[data-practice-min]').forEach(btn => {
+          btn.addEventListener('click', () => launchAssessmentModal(Number(btn.getAttribute('data-practice-min')), false));
+        });
+      } else if (state.activeTab === 'glossary') {
+        main.innerHTML = buildGlossaryHTML();
+        const searchEl = document.getElementById('glossarySearchInput');
+        searchEl.addEventListener('input', () => {
+          glossarySearch = searchEl.value;
+          renderAll();
+          const newEl = document.getElementById('glossarySearchInput');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(glossarySearch.length, glossarySearch.length); }
+        });
+        document.querySelectorAll('[data-gcat]').forEach(b => {
+          b.addEventListener('click', () => { glossaryFilter = b.getAttribute('data-gcat'); renderAll(); });
+        });
+        document.querySelectorAll('[data-speak-term]').forEach(b => {
+          b.addEventListener('click', () => speakText(b.getAttribute('data-speak-term'), 0.92));
+        });
+        document.querySelectorAll('[data-master-term]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-master-term');
+            if (state.masteredTerms.includes(id)) state.masteredTerms = state.masteredTerms.filter(x => x !== id);
+            else { state.masteredTerms.push(id); state.xp += 10; }
+            saveState();
+            renderAll();
+          });
+        });
+        document.querySelectorAll('[data-note-term]').forEach(b => {
+          b.addEventListener('click', () => {
+            const item = GLOSSARY_TERMS.find(x => x.id === b.getAttribute('data-note-term'));
+            if (item) createQuickNote(item.term, `${item.vi}\n\nEnglish: ${item.en}\nExample: "${item.example}"`, 'Vocabulary');
+          });
+        });
+      } else if (state.activeTab === 'notes') {
+        main.innerHTML = buildNotesHTML();
+        document.getElementById('createNewNoteBtn').addEventListener('click', () => {
+          createQuickNote(state.lang === 'vi' ? 'Ghi chú bài học mới' : 'New Lesson Note', '', 'Lesson Notes');
+          renderAll();
+        });
+        const ns = document.getElementById('noteSearchInput');
+        ns.addEventListener('input', () => {
+          noteSearch = ns.value;
+          renderAll();
+          const el = document.getElementById('noteSearchInput');
+          if (el) { el.focus(); el.setSelectionRange(noteSearch.length, noteSearch.length); }
+        });
+        document.querySelectorAll('[data-select-note]').forEach(b => {
+          b.addEventListener('click', () => { state.activeNoteId = b.getAttribute('data-select-note'); saveState(); renderAll(); });
+        });
+        const activeNote = state.notes.find(n => n.id === state.activeNoteId);
+        if (activeNote) {
+          document.getElementById('noteTitleInput').addEventListener('input', (e) => {
+            activeNote.title = e.target.value;
+            activeNote.updatedAt = new Date().toLocaleDateString('vi-VN');
+            saveState();
+          });
+          document.getElementById('noteContentInput').addEventListener('input', (e) => {
+            activeNote.content = e.target.value;
+            activeNote.updatedAt = new Date().toLocaleDateString('vi-VN');
+            saveState();
+          });
+          document.getElementById('noteTagSelect').addEventListener('change', (e) => {
+            activeNote.tag = e.target.value;
+            saveState();
+            renderAll();
+          });
+          document.getElementById('pinNoteBtn').addEventListener('click', () => {
+            activeNote.pinned = !activeNote.pinned;
+            saveState();
+            renderAll();
+          });
+          document.getElementById('insertBulletBtn').addEventListener('click', () => {
+            const ta = document.getElementById('noteContentInput');
+            ta.value = (ta.value ? ta.value + '\n- ' : '- ');
+            activeNote.content = ta.value;
+            saveState();
+            ta.focus();
+          });
+          document.getElementById('insertTimestampBtn').addEventListener('click', () => {
+            const ta = document.getElementById('noteContentInput');
+            ta.value = (ta.value ? ta.value + '\n' : '') + `[${new Date().toLocaleString('vi-VN')}] `;
+            activeNote.content = ta.value;
+            saveState();
+            ta.focus();
+          });
+          document.getElementById('exportNoteBtn').addEventListener('click', () => {
+            const blob = new Blob([`# ${activeNote.title}\n\n${activeNote.content}`], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(activeNote.title || 'note').replace(/[^a-zA-Z0-9_-]/g, '_')}.md`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(state.lang === 'vi' ? 'Đã tải xuống file ghi chú (.md)!' : 'Exported note (.md)!', 'success');
+          });
+          document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+            state.notes = state.notes.filter(n => n.id !== activeNote.id);
+            state.activeNoteId = state.notes[0] ? state.notes[0].id : null;
+            saveState();
+            showToast(state.lang === 'vi' ? 'Đã xóa ghi chú.' : 'Note deleted.', 'info');
+            renderAll();
+          });
+        }
+      } else if (state.activeTab === 'reports') {
+        main.innerHTML = buildReportsHTML();
+        initReportCharts();
+        document.getElementById('reportEmail1').addEventListener('input', (e) => { state.userEmail = e.target.value; saveState(); });
+        document.getElementById('reportEmail2').addEventListener('input', (e) => { state.secondEmail = e.target.value; saveState(); });
+        document.getElementById('reportFreqSelect').addEventListener('change', (e) => { state.reportFrequency = e.target.value; saveState(); });
+
+        document.getElementById('sendReportNowBtn').addEventListener('click', async () => {
+          const emails = [state.userEmail, state.secondEmail].filter(Boolean);
+          if (emails.length === 0) {
+            showToast(state.lang === 'vi' ? 'Vui lòng nhập ít nhất 1 địa chỉ email.' : 'Please enter at least 1 email address.', 'warning');
+            return;
+          }
+          if (canCallVercelApi()) {
+            try {
+              const res = await fetch('/api/send_report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  recipients: emails,
+                  userName: state.userName,
+                  cefrLevel: state.cefrLevel,
+                  streak: state.streak,
+                  xp: state.xp,
+                  skillScores: state.skillScores,
+                  strongAreas: state.strongAreas,
+                  weakAreas: state.weakAreas,
+                  hardMode: isDisciplineHardMode()
+                })
+              });
+              if (res.ok) {
+                showToast(state.lang === 'vi' ? `Đã gửi báo cáo thành công tới ${emails.join(', ')}!` : `Report sent to ${emails.join(', ')}!`, 'success');
+                return;
+              }
+            } catch (e) {}
+          }
+          showToast(
+            state.lang === 'vi'
+              ? `Báo cáo đã sẵn sàng cho ${emails.join(' & ')}. Khi deploy lên Vercel có SMTP, email sẽ gửi tự động — hiện tại bạn có thể nhấn "Mở ứng dụng Email" hoặc "Sao chép".`
+              : `Report ready for ${emails.join(' & ')}. Automated delivery activates on Vercel with SMTP — use "Open Email App" or "Copy" in preview.`,
+            'info'
+          );
+        });
+
+        document.getElementById('copyReportBtn').addEventListener('click', () => {
+          const txt = buildReportEmailText();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast(state.lang === 'vi' ? 'Đã sao chép nội dung báo cáo!' : 'Report copied to clipboard!', 'success'));
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(state.lang === 'vi' ? 'Đã sao chép nội dung báo cáo!' : 'Report copied to clipboard!', 'success');
+          }
+        });
+
+        document.getElementById('openMailtoBtn').addEventListener('click', () => {
+          const to = [state.userEmail, state.secondEmail].filter(Boolean).join(',');
+          const subj = encodeURIComponent(`FinLingo Progress Report — ${state.userName} (CEFR ${state.cefrLevel})`);
+          const body = encodeURIComponent(buildReportEmailText());
+          window.open(`mailto:${to}?subject=${subj}&body=${body}`, '_blank');
+        });
+      } else if (state.activeTab === 'settings') {
+        main.innerHTML = buildSettingsHTML();
+        document.getElementById('saveApiSettingsBtn').addEventListener('click', () => {
+          state.claudeApiKey = document.getElementById('claudeKeyInput').value.trim();
+          state.claudeModel = document.getElementById('claudeModelSelect').value;
+          saveState();
+          showToast(state.lang === 'vi' ? 'Đã lưu cấu hình Claude API!' : 'Claude API settings saved!', 'success');
+        });
+        document.getElementById('simDailyBtn').addEventListener('click', () => {
+          state.simulatedDaysAway = 0;
+          state.lastActiveDate = new Date().toISOString().slice(0, 10);
+          saveState();
+          showToast(state.lang === 'vi' ? 'Đã chuyển về chế độ học đều mỗi ngày.' : 'Switched to Daily Normal Mode.', 'success');
+          renderAll();
+        });
+        document.getElementById('simAwayBtn').addEventListener('click', () => {
+          state.simulatedDaysAway = 3;
+          saveState();
+          showToast(state.lang === 'vi' ? 'Đã kích hoạt Chế độ Kỷ luật (vắng 3 ngày) — độ khó bài học & kiểm tra đã tăng!' : 'Discipline Hard Mode activated (3 days away)!', 'warning');
+          renderAll();
+        });
+        document.getElementById('saveProfileNameBtn').addEventListener('click', () => {
+          state.userName = document.getElementById('profileNameInput').value.trim() || 'Phó Giám đốc';
+          saveState();
+          showToast(state.lang === 'vi' ? 'Đã cập nhật tên hiển thị!' : 'Display name updated!', 'success');
+          renderAll();
+        });
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'finlingo_backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(state.lang === 'vi' ? 'Đã xuất file sao lưu JSON!' : 'Backup exported!', 'success');
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Global Header Controls
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'vi' ? 'en' : 'vi';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('disciplineBannerAction').addEventListener('click', () => {
+      state.activeTab = 'learn';
+      saveState();
+      renderAll();
+      const firstLesson = LESSONS_DB.find(l => l.track.includes(state.selectedTrack));
+      if (firstLesson) openLessonModal(firstLesson.id);
+    });
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
